@@ -1,14 +1,14 @@
 <p align="center"><img src="assets/banner.svg" alt="Dev Harness voor Claude Code: werkregels, skills, hooks en poort" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/versie-1.19.2-5B50E6" alt="versie 1.19.2">
-<img src="https://img.shields.io/badge/skills-51-111827" alt="51 skills">
+<img src="https://img.shields.io/badge/versie-1.20.0-5B50E6" alt="versie 1.20.0">
+<img src="https://img.shields.io/badge/skills-53-111827" alt="53 skills">
 <img src="https://img.shields.io/badge/hooks-4-111827" alt="4 hooks">
 <img src="https://img.shields.io/badge/licentie-MIT-2ea44f" alt="licentie MIT">
 <a href="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml"><img src="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-<p align="center"><b>Van prompt tot bewezen resultaat.</b><br>Werkregels die altijd geladen zijn, 51 skills die zichzelf inzetten, hooks die afdwingen wat regels alleen vragen, en een quality gate die elk resultaat aan bewijs koppelt.</p>
+<p align="center"><b>Van prompt tot bewezen resultaat.</b><br>Werkregels die altijd geladen zijn, 53 skills die zichzelf inzetten, hooks die afdwingen wat regels alleen vragen, en een quality gate die elk resultaat aan bewijs koppelt.</p>
 
 ## Het probleem
 
@@ -26,7 +26,7 @@ AI-coding agents falen voorspelbaar, en altijd op dezelfde vier manieren:
 | Laag | Wat het afdwingt |
 |---|---|
 | **Werkregels** | Tien regels in `guidelines/CLAUDE.md`, bij elke sessie geladen: denken voor bouwen, minimale diffs, verplicht bewijs, modelrouting |
-| **51 skills** | Beproefde methodes per type werk, van root-cause debugging tot autonome build-loops. Claude kiest zelf, of jij roept aan met `/naam` |
+| **53 skills** | Beproefde methodes per type werk, van root-cause debugging tot autonome build-loops. Claude kiest zelf, of jij roept aan met `/naam` |
 | **4 hooks** | Deterministische bewaking buiten het model om: secrets uit commits, geen klaar-claim zonder bewijs, geen volle schijf door agents |
 | **poort** | Quality gate voor je eigen repo's: checks per commit en push, en een PR-gate die bewijs aan de exacte commit bindt |
 
@@ -122,6 +122,7 @@ Elke skill activeert automatisch op zijn onderwerp, of roep hem aan met `/naam` 
 | `commit-discipline` | Geen commit-spam: werk verzamelen, op signaal drie tot zeven thematische commits |
 | `repo-hygiene` | Read-only audit: branch-drift, dode branches, merge-conflicten, open PR's, falende Actions |
 | `render-proof` | Headless render naar PNG om een UI-claim visueel te bewijzen |
+| `pqc-audit` | Read-only post-quantum-audit: cryptografische inventaris (CBOM), risico per vondst, `findings.json` plus HTML-rapport |
 | `pre-pr-gates` | Harde PR-gates: ghost versions, geslikte DB-fouten, ontbrekende tenant-isolatietests, verouderde PR-tekst |
 
 ### Autonome loops
@@ -140,6 +141,7 @@ Elke skill activeert automatisch op zijn onderwerp, of roep hem aan met `/naam` 
 | `fix-loop` | Een falend commando groen krijgen zonder tests aan te passen |
 | `speur-loop` | Bug-hunting in rondes tot er niets nieuws meer bijkomt |
 | `dicht-loop` | Security-gaten dichten zonder gedragswijziging: e2e-baseline, speur-loop, fix-loop per vondst, find-bugs op de diff |
+| `pqc-fix` | Fixt de vondsten uit `pqc-audit` fase voor fase, rode test eerst, en opent een PR. Nooit merge, deploy of live sleutelrotatie |
 | `waak-loop` | Wachten op externe state (CI, deploy, DNS) en bij verandering handelen |
 | `createloopprompt` | Een taak omzetten in een begrensde loop-prompt voor Claude Code, Codex of Cursor |
 
@@ -211,6 +213,8 @@ Elke skill activeert automatisch op zijn onderwerp, of roep hem aan met `/naam` 
 | `/find-bugs` | Bugs en security-gaten in je branch-diff |
 | `/code-audit` | Volledige codereview met dekking tegen de hele git-inventaris |
 | `/repo-hygiene` | Repo-gezondheid zonder iets te wijzigen |
+| `/pqc-audit` | Post-quantum-inventaris en fixplan, zonder iets te wijzigen |
+| `/pqc-fix` | De PQC-vondsten autonoom fixen tot een PR met bewijs |
 | `/pre-pr-gates` | Alle gates lopen voor `gh pr create` |
 
 ## Hooks
