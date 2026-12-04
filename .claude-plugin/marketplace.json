@@ -9,7 +9,7 @@
     {
       "name": "dev-harness",
       "description": "53 skills, the poort quality gate, plus commit-guard, verified-claim-guard and worktree-care hooks for Claude Code.",
-      "version": "1.20.0",
+      "version": "1.20.1",
       "source": "./"
     }
   ]

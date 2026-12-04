@@ -193,6 +193,23 @@ test('integratie: bestaande hook wordt bewaard, init is idempotent', () => {
   assert.equal(agents.match(/poort:start/g).length, 1);
 });
 
+test('init: agent-instructie zegt dat lokale checks optioneel zijn en vervangt het oude blok', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poort-blk-'));
+  sh('git init -q -b main', dir);
+  const old = '<!-- poort:start -->\n## Quality gate (poort)\n\n- Nooit `--no-verify`.\n<!-- poort:end -->';
+  fs.writeFileSync(path.join(dir, 'AGENTS.md'), `# Repo\n\n${old}\n`);
+  fs.writeFileSync(path.join(dir, 'CLAUDE.md'), `# Regels\n\n${old}\n`);
+  fs.writeFileSync(path.join(dir, 'p.json'), JSON.stringify({ checks: [{ id: 'ui', type: 'e2e', tier: 'push', when: '.', run: 'true' }] }));
+  assert.equal(sh(`node ${POORT} init p.json --no-hooks`, dir).status, 0);
+  for (const file of ['AGENTS.md', 'CLAUDE.md']) {
+    const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    assert.doesNotMatch(text, /Quality gate|Nooit `--no-verify`/, file);
+    assert.match(text, /<!-- poort:start -->\n## Lokale checks\n\nLokale Poort-checks zijn optioneel\. /, file);
+    assert.match(text, /E2E blokkeert commits, pushes en PRs niet\./, file);
+    assert.equal(text.match(/poort:start/g).length, 1, file);
+  }
+});
+
 test('init: registreert de e2e-MCP vastgepind op de eigen e2e-versie, zonder bestaande servers te slopen', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poort-mcp-'));
   sh('git init -q -b main', dir);
