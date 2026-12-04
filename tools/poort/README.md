@@ -350,7 +350,7 @@ Wat lokaal niet goedkoop te controleren is, hoort in CI of op staging: de volled
 
 ## Koppel poort aan je agent-harness
 
-Codex en Cursor lezen `AGENTS.md`, Claude Code leest `CLAUDE.md`. `init` zet het blok in `AGENTS.md`. `CLAUDE.md` importeert dat blok met `@AGENTS.md`, of krijgt het zelf als `CLAUDE.md` al bestond zonder die import. De inhoud: klaar betekent `run push` groen, `↷` hoort in het eindrapport, `--no-verify` is niet toegestaan, en vóór een PR commit je alles en draai je `verify`. De e2e-regels staan er alleen in als je config een e2e-check heeft.
+Codex en Cursor lezen `AGENTS.md`, Claude Code leest `CLAUDE.md`. `init` zet het blok in `AGENTS.md`. `CLAUDE.md` importeert dat blok met `@AGENTS.md`, of krijgt het zelf als `CLAUDE.md` al bestond zonder die import. De inhoud: lokale checks zijn optioneel, je draait ze met `run push` wanneer nodig, en e2e blokkeert commits, pushes en PR's niet. Je meldt welke checks draaiden, faalden of oversloegen. GitHub-CI en branchregels gelden zoals ingesteld. Een tweede `init` vervangt een ouder blok door deze tekst.
 
 ### Laat je agent de app in een browser testen
 

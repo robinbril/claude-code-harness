@@ -8,7 +8,7 @@
 //   - receipts gesleuteld op de inhoud die getest is: zelfde inhoud = cached groen;
 //   - stack-checks draaien alleen tegen een stack uit déze worktree (provenance);
 //   - output: één regel per check, bij falen de staart plus een logpad.
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -1272,26 +1272,13 @@ ${feed}exec node "$top/.poort/poort.mjs" hook ${name} "$@"
 const huskyLine = (name) => `${HOOK_MARK}\n[ ! -f .poort/poort.mjs ] || node .poort/poort.mjs hook ${name} "$@"`;
 const usesHusky = (top) => /(^|[\\/])\.husky([\\/]|$)/.test(git(['config', 'core.hooksPath'], { cwd: top, allowFail: true }).trim());
 
-// De instructie volgt de config: geen e2e-regels in een repo zonder e2e-check.
-export function agentBlock(cfg) {
-  const e2e = (cfg?.checks || []).some((c) => c.type === 'e2e');
-  const prepare = (cfg?.prepare || []).length > 0;
+// Lokale checks zijn optioneel: hooks blokkeren niet, CI en branchregels wel.
+export function agentBlock() {
   return [
     '<!-- poort:start -->',
-    '## Quality gate (poort)',
+    '## Lokale checks',
     '',
-    `- Klaar = \`node .poort/poort.mjs run push\` groen. Draai het vóór je "klaar" zegt; ongewijzigde checks zijn cached en kosten niets.${prepare ? ' Dependencies uit de lockfile installeert poort zelf (prepare).' : ''} "Wacht op een slot" betekent dat andere agents zware checks draaien: niet afbreken.`,
-    '- Rood: lees alleen de getoonde staart en het logpad, fix alles in één ronde, draai opnieuw.',
-    '- `↷ overgeslagen` is geen groen: noem het in je eindrapport.',
-    ...(e2e
-      ? [
-          '- UI-wijziging: bekijk de app eerst via de e2e-MCP (`open_session`, `observe`) en schrijf of update een test in `tests/*.e2e.ts` van de e2e-map: één `agent.act` per doel, dan een exacte `expect`.',
-          '- e2e is geen harde poort: poort beslist per run uit PR-grootte en drukte (`e2e run`, `advisory` of `skip`). Overgeslagen of adviserend rood: zet de reden en de rode tests in de PR.',
-          '- e2e-replay rood na een bewuste UI-wijziging: `node .poort/poort.mjs e2e --record`, stage `.e2e/cache/`.',
-        ]
-      : []),
-    '- Nooit `--no-verify`. Overslaan alleen met reden en alleen de check die het betreft: `POORT_SKIP=<id> git commit ...` (commit-check) of `POORT_SKIP=<id> git push` (push-check).',
-    '- Vóór een PR: commit alles, dan `node .poort/poort.mjs verify`. Het bewijs moet bij de commit horen; niet-gecommitte wijzigingen tellen niet.',
+    'Lokale Poort-checks zijn optioneel. Draai ze handmatig met `node .poort/poort.mjs run push` wanneer nodig. E2E blokkeert commits, pushes en PRs niet. Rapporteer echte testresultaten en overgeslagen checks. GitHub-CI en branchregels gelden zoals ingesteld.',
     '<!-- poort:end -->',
   ].join('\n');
 }
@@ -1628,7 +1615,7 @@ function cmdInit(args) {
   registerAgentHooks(top, cfgNow);
   // Codex en Cursor lezen AGENTS.md, Claude Code leest CLAUDE.md. Het blok staat
   // in AGENTS.md; CLAUDE.md importeert dat (@AGENTS.md) of krijgt het blok zelf.
-  const block = agentBlock(cfgNow);
+  const block = agentBlock();
   upsertBlock(path.join(top, 'AGENTS.md'), block);
   out('✓ agent-instructie in AGENTS.md');
   const claudeMd = path.join(top, 'CLAUDE.md');
