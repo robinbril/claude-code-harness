@@ -1,6 +1,6 @@
 ---
 name: e2e-rules
-description: House rules for end-to-end UI tests with e2e (TesterArmy). Use alongside the e2e skill on any UI change in a web or mobile app, when setting up e2e in a project, and when an e2e run fails. Covers the subscription-only model setup, the config template, file naming, when e2e runs, advises or is skipped, and when a task counts as done.
+description: House rules for end-to-end UI tests with e2e (TesterArmy). Use alongside the e2e skill on any UI change in a web or mobile app, when setting up e2e in a project, and when an e2e run fails. Covers the subscription-only model setup, the config template, file naming, when e2e runs, advises or is skipped, and when a task counts as done. Do not use for backend-only changes without UI impact.
 ---
 
 # e2e house rules

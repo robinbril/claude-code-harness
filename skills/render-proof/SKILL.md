@@ -1,6 +1,6 @@
 ---
 name: render-proof
-description: Render a web page or local HTML file headless to PNG with Playwright, full page or one element, at a chosen width, and read the expected fact off the image. Use to prove a UI change visually before calling it done, at 1440, 768 and 390 wide, or when another skill asks for a render proof.
+description: Render a web page or local HTML file headless to PNG with Playwright, full page or one element, at a chosen width, and read the expected fact off the image. Use to prove a UI change visually before calling it done, at 1440, 768 and 390 wide, or when another skill asks for a render proof. Do not use for backend-only logic, unit tests, or text-only CLI output.
 ---
 
 # Render proof

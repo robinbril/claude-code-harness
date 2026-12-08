@@ -1,6 +1,6 @@
 ---
 name: repo-hygiene
-description: Read-only git/GitHub hygiene check for a repo - dev vs main drift, unmerged and dead branches (incl. squash-merged), merge conflicts per branch via side-effect-free git merge-tree, open PRs and failing GitHub Actions. Use when asked for a codehygiene check, repo health, "is alles gemerged", "loopt dev goed t.o.v. main", "dode branches opruimen", "zijn er merge conflicts", "falen de actions", stale branches or branch cleanup.
+description: Read-only git/GitHub hygiene check for a repo - dev vs main drift, unmerged and dead branches (incl. squash-merged), merge conflicts per branch via side-effect-free git merge-tree, open PRs and failing GitHub Actions. Use when asked for a codehygiene check, repo health, "is alles gemerged", "loopt dev goed t.o.v. main", "dode branches opruimen", "zijn er merge conflicts", "falen de actions", stale branches or branch cleanup. Do not use for mutating git history, creating commits, or reviewing application code logic.
 ---
 
 # Repo hygiene

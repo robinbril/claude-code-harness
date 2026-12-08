@@ -1,6 +1,6 @@
 ---
 name: supergoal
-description: Plan and autonomously build a task end-to-end in independently verified phases. A separate evaluator re-checks every phase against the repo and the running result, blind to the builder's own report. Use for `/supergoal`, "plan and ship X", "autonomous build", "don't stop until it's done", or any non-trivial feature, refactor or redesign the user wants driven to completion. Works on Claude Code and Codex.
+description: Plan and autonomously build a task end-to-end in independently verified phases. A separate evaluator re-checks every phase against the repo and the running result, blind to the builder's own report. Use for `/supergoal`, "plan and ship X", "autonomous build", "don't stop until it's done", or any non-trivial feature, refactor or redesign the user wants driven to completion. Works on Claude Code and Codex. Do not use for quick single-step edits, trivial bugfixes, or simple read-only questions.
 argument-hint: <beschrijf wat je wilt bouwen, fixen of verschepen>
 ---
 
@@ -523,6 +523,11 @@ Waard om op te slaan: een API-eigenaardigheid die niet in de docs stond, een bev
 - **Zeer kleine taak** (< 1 uur, enkel bestand): zeg dat dit geen Supergoal nodig heeft.
 - **Gebruiker duwt terug op een fase tijdens intake**: collaps, herplan, door.
 - **Mid-run wijziging**: update de fase-spec, draai `validate-phase.sh`, laat de gebruiker hervatten. Niet herstarten bij fase 1.
+
+## Auto-Goal, Codex Pause/Play en pre-push CI-pariteit
+
+- **Codex native Goals (`[features] goals = true`):** zijn `get_goal`, `create_goal` en `update_goal` beschikbaar, registreer dan bij de start van de run een kort doel met finish line en update de status per fase-ACCEPT. Zo werken de Pause/Play-knop en hervatting in Codex direct op de echte Supergoal-status.
+- **Pre-push CI-pariteit:** draai binnen fasen snelle gerichte tests, maar eis in de Final Audit of vlak voor elke `git push` / `gh pr create` een eenmalige groene lokale CI-pariteit (`node .poort/poort.mjs run push` of het repo-CI-script). Push nooit bij rood.
 
 ---
 

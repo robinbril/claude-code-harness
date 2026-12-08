@@ -1,6 +1,6 @@
 ---
 name: readme
-description: Layout, wording and visuals for a README and the one-line GitHub repo description - problem first, sharp expert copy, custom light/dark SVG images, verified in GitHub's own renderer. Use for /readme, a new README, a README overhaul or a repo description.
+description: Layout, wording and visuals for a README and the one-line GitHub repo description - problem first, sharp expert copy, custom light/dark SVG images, verified in GitHub's own renderer. Use for /readme, a new README, a README overhaul or a repo description. Do not use for internal API specs, changelogs, or code comments outside the repository README.
 ---
 
 # README

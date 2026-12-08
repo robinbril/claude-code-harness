@@ -9,6 +9,7 @@ description: >
   oracle/predicate drift, sibling-page inconsistency, missing tenant-isolation
   tests, and stale PR descriptions. After the checklist, emit a `PRE-PR CHECK:`
   artefact before `gh pr create` (poort's PR gate in `tools/poort` checks it).
+  Do not use for quick local experiments or read-only exploration without a PR.
 ---
 
 # Pre-PR gates (review kill-gates)

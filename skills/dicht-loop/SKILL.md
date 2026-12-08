@@ -2,6 +2,7 @@
 name: dicht-loop
 description: >-
   Security-gaten dichten in bestaande code zonder dat normaal gedrag verandert, door bestaande harness-skills op volgorde te draaien: e2e legt het huidige gedrag vast, speur-loop vindt en bewijst de kwetsbaarheden, fix-loop dicht ze een voor een met een aanvalstest, find-bugs keurt de diff. Fixes die gewone gebruikers merken (CSRF-tokens, escaping, wachtwoord-hashing, sessie-cookies, autorisatie) gaan naar een beslislijst, nooit automatisch. Gebruik bij "haal de kwetsbaarheden eruit", "maak deze legacy-code veilig", "security fixen zonder functionaliteit te veranderen", "/dicht-loop", of na een versie-migratie. Alleen vinden: speur-loop. Alleen een branch-diff reviewen: find-bugs.
+  Niet gebruiken bij nieuwe features of wijzigingen die gebruikersgedrag bewust mogen veranderen.
 argument-hint: >-
   <hoe de app lokaal draait en de belangrijkste flows>
 ---

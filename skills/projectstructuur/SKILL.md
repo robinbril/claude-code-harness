@@ -1,6 +1,6 @@
 ---
 name: projectstructuur
-description: Ontwerp, herstructureer veilig en bewaak een repositoryindeling die een junior begrijpt. Gebruik bij een nieuwe repo of een expliciet geautoriseerde opschoning van een bestaande repo.
+description: Ontwerp, herstructureer veilig en bewaak een repositoryindeling die een junior begrijpt. Gebruik bij een nieuwe repo of een expliciet geautoriseerde opschoning van een bestaande repo. Niet gebruiken bij gewone feature-edits of bugfixes binnen een bestaande, gezonde mappenstructuur.
 ---
 
 # Projectstructuur

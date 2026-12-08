@@ -1,6 +1,6 @@
 ---
 name: pqc-audit
-description: Read-only Post-Quantum Cryptography audit van een repo plus infra. Bouwt een CBOM, deelt elke vondst in op risiconiveau en schrijft findings.json (voor /pqc-fix) en report.html (voor mensen). Wijzigt geen productiecode.
+description: Read-only Post-Quantum Cryptography audit van een repo plus infra. Bouwt een CBOM, deelt elke vondst in op risiconiveau en schrijft findings.json (voor /pqc-fix) en report.html (voor mensen). Wijzigt geen productiecode. Niet gebruiken voor het zelf patchen van code (gebruik pqc-fix) of niet-cryptografische bugfixes.
 argument-hint: [pad of scope, standaard de hele repo]
 ---
 

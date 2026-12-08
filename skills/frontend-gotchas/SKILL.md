@@ -2,6 +2,7 @@
 name: frontend-gotchas
 description: >-
   Bewezen frontend-valkuilen op deze machine. Use when: building or debugging a Next.js 16/Turbopack/React 19 app; adding routes to a Vite SPA with a dev-proxy; writing CSS hide/override rules for branding overlays; or a chart/preview/screenshot hangs during frontend work.
+  Do not use for backend-only code or general architecture questions unrelated to these frontend pitfalls.
 ---
 
 # Frontend-gotchas (Next 16, Vite, CSS-overlays)

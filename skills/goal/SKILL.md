@@ -1,6 +1,7 @@
 ---
 name: goal
-description: Proactive goal mode. Give one outcome; drive to it autonomously with verifiable steps, parallel subagents, and independent verification. Derives a concrete finish line from vague scope, resumes interrupted runs ("ga door"), reports progress pulses. Only stops at real decision points. Zwaarte-keuze: /goal = interactieve outcome-modus in deze sessie; keten-loop = token-zuinige end-to-end keten; supergoal = zwaarste variant met evaluator+council.
+description: >-
+  Proactive goal mode. Give one outcome; drive to it autonomously with verifiable steps, parallel subagents, and independent verification. Derives a concrete finish line from vague scope, resumes interrupted runs ("ga door"), reports progress pulses. Only stops at real decision points. Zwaarte-keuze: /goal = interactieve outcome-modus in deze sessie; keten-loop = token-zuinige end-to-end keten; supergoal = zwaarste variant met evaluator+council. Niet gebruiken bij snelle eenstaps-vragen of triviale edits zonder meerfasige afwerking.
 argument-hint: <de uitkomst die je wilt; "ga door" hervat een lopende run>
 disable-model-invocation: true
 ---
@@ -70,3 +71,9 @@ Elke fase of gate die iets in een browser bewijst, gebruikt een echte render met
 - Statische render: skill `render-proof` (headless Playwright-render naar PNG), of `npx --no-install playwright screenshot` (lokaal geinstalleerd). Lees het vooraf opgeschreven feit af.
 - Flow of gedrag (klik, zoek, navigeer): een e2e-test met skill `e2e` (`npx --no-install e2e run`), zo hard als `e2e-rules` voor deze wijziging en drukte aangeeft.
 - Ingelogde of hover-state met echte data: de eigen browser van de gebruiker. Pagina's met klant- of persoonsgegevens nooit naar een extern model.
+
+## Auto-Goal, Codex Pause/Play en pre-push CI-pariteit
+
+- **Auto-Goal:** bij meerfasige taken (3+ stappen, brede audit/refactor, grote feature) activeert de agent deze discipline uit zichzelf met een toetsbare finish line.
+- **Codex native Goals (`[features] goals = true`):** als `get_goal`, `create_goal` en `update_goal` beschikbaar zijn, registreert de agent direct een kort, concreet doel zodat de Pause/Play-knop in Codex live kan sturen en hervatten.
+- **Pre-push CI-pariteit:** draai tijdens het bouwen snelle gerichte tests; draai vlak voor `git push` of `gh pr create` eenmalig de volledige lokale CI-pariteit (`node .poort/poort.mjs run push` of het repo-CI-script). Push nooit bij rood.

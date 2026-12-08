@@ -1,6 +1,6 @@
 ---
 name: council
-description: Convene a multi-voice AI council that deliberates on a hard decision through independent positions, a blind peer-review round, and a chairman synthesis. Use for ambiguous calls with several credible paths, such as architecture choices, build-vs-buy, ship-vs-hold, strategy tradeoffs, go/no-go calls, hiring or vendor decisions, and risk reviews, or whenever you want structured disagreement and second opinions before committing. Triggers include "council", "convene a council", "second opinions", "stress-test this decision", "get me dissent", and "multiple perspectives".
+description: Convene a multi-voice AI council that deliberates on a hard decision through independent positions, a blind peer-review round, and a chairman synthesis. Use for ambiguous calls with several credible paths, such as architecture choices, build-vs-buy, ship-vs-hold, strategy tradeoffs, go/no-go calls, hiring or vendor decisions, and risk reviews, or whenever you want structured disagreement and second opinions before committing. Triggers include "council", "convene a council", "second opinions", "stress-test this decision", "get me dissent", and "multiple perspectives". Do not use for routine edits or trivial choices with one obvious recommended path.
 ---
 
 # Council

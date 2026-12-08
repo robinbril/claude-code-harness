@@ -1,6 +1,6 @@
 ---
 name: data-visualization
-description: ALWAYS use before building or changing ANY chart, graph, KPI-tile, dashboard widget or visualization (Vue/SVG/Recharts/ECharts/Chart.js/D3/Python). The Chart Selection Guide picks the chart type from the data relationship (trend, composition, ranking, flow, delta) BEFORE any code is written; also fires on reviewing an existing visual for interpretation, added value or anti-patterns (pie, dual-axis, drowned small series).
+description: ALWAYS use before building or changing ANY chart, graph, KPI-tile, dashboard widget or visualization (Vue/SVG/Recharts/ECharts/Chart.js/D3/Python). The Chart Selection Guide picks the chart type from the data relationship (trend, composition, ranking, flow, delta) BEFORE any code is written; also fires on reviewing an existing visual for interpretation, added value or anti-patterns (pie, dual-axis, drowned small series). Do not use for plain data tables, forms, or general UI without charts or KPI visuals.
 user-invocable: true
 ---
 

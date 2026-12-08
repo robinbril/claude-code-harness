@@ -2,6 +2,7 @@
 name: bouw-loop
 description: >-
   Story-loop die een feature of tasklist story-voor-story bouwt met een verse sonnet-worker per story en verificatie door de orchestrator. Ondersteunt parallelle waves via de Workflow-tool voor onafhankelijke stories. Gebruik bij "bouw dit", "werk de tasklist af", "/bouw-loop", "implementeer deze stories", of een feature die opgeknipt kan worden. Het token-zuinige bouw-hart: plan zwaar (eenmalig), voer licht uit, verifieer per story precies een keer. Voor een compleet einddoel inclusief polish-, fix- en eindverificatiefases is keten-loop de ingang; bouw-loop is de bouwfase daarbinnen of een losse feature/tasklist.
+  Niet gebruiken bij kleine eenbestand-edits of losse bugfixes zonder story-opsplitsing.
 argument-hint: <feature-omschrijving of pad naar tasklist>
 ---
 
@@ -62,3 +63,8 @@ Elke fase of gate die iets in een browser bewijst, gebruikt een echte render met
 - Statische render: skill `render-proof` (headless Playwright-render naar PNG), of `npx --no-install playwright screenshot` (lokaal geinstalleerd). Lees het vooraf opgeschreven feit af.
 - Flow of gedrag (klik, zoek, navigeer): een e2e-test met skill `e2e` (`npx --no-install e2e run`).
 - Ingelogde of hover-state met echte data: de eigen browser van de gebruiker. Pagina's met klant- of persoonsgegevens nooit naar een extern model.
+
+## Codex Goals en pre-push CI-pariteit
+
+- **Codex native Goals:** zijn `get_goal`/`create_goal`/`update_goal` beschikbaar (`[features] goals = true`), registreer de actieve story-reeks en werk de status per afgeronde story bij voor live Pause/Play-besturing.
+- **Pre-push CI-pariteit:** houd story-checks gericht en snel; draai aan het einde voor een push of PR eenmalig `node .poort/poort.mjs run push` of de volledige lokale CI-pariteit.

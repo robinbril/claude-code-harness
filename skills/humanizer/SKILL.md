@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: "Schrijft of herschrijft Nederlandse tekst zodat die minder naar AI klinkt, en meet dat tegen echte menselijke tekst. Voor appjes, mail, posts, artikelen en zakelijke stukken. Gebruik bij 'schrijf een appje/mail/artikel/post', 'maak menselijker', 'klinkt als AI', 'te robotisch', 'te perfect' of 'in mijn stijl'."
+description: "Schrijft of herschrijft Nederlandse tekst zodat die minder naar AI klinkt, en meet dat tegen echte menselijke tekst. Voor appjes, mail, posts, artikelen en zakelijke stukken. Gebruik bij 'schrijf een appje/mail/artikel/post', 'maak menselijker', 'klinkt als AI', 'te robotisch', 'te perfect' of 'in mijn stijl'. Niet gebruiken bij ruwe code, JSON, logbestanden of technische diffs."
 ---
 
 # Humanizer

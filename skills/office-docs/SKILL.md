@@ -5,6 +5,7 @@ description: >
   Use when the user wants to build or fill a presentation, spreadsheet or document. Triggers:
   "maak een powerpoint/pptx", "maak een excel/xlsx", "maak een word/docx", "genereer een
   presentatie/spreadsheet/document", "vul deze excel", "export naar Office".
+  Do not use for plain Markdown notes, HTML web pages, or code-only edits.
 ---
 
 # Office Docs

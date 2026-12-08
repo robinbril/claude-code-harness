@@ -4,6 +4,7 @@ description: >
   Full code review of a branch, diff or commit with open-code-review: OCR picks
   the files and rules, the agent reviews. Use for an audit or a complete review.
   Requires the `ocr` CLI.
+  Do not use for quick single-file edits or writing new features without a diff to review.
 license: Apache-2.0
 compatibility: >
   Requires the `ocr` CLI installed (via `npm install -g

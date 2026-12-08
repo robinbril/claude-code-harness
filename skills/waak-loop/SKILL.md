@@ -2,6 +2,7 @@
 name: waak-loop
 description: >-
   Babysit-loop voor externe state die de harness niet zelf trackt: een CI-run, deploy, DNS-propagatie, URL-health, mailbox of kanban-kolom. Pollt cache-bewust via ScheduleWakeup, voert bij verandering een vooraf afgesproken actie uit en stopt bij het eindcriterium. Gebruik bij "hou de deploy in de gaten", "wacht tot de CI groen is en ga dan door", "check elk kwartier of X", "/waak-loop", of elke wacht-op-extern situatie. Verbrandt per wake precies een check, geen context. Waak-loop = wachten op een EINDCRITERIUM met automatische stop en actie-bij-verandering; herhaling zonder eindcriterium is /loop.
+  Niet gebruiken bij eenmalige checks die direct klaar zijn of doorlopende crons zonder eindcriterium.
 argument-hint: <wat bewaken + wat te doen bij verandering>
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: createloopprompt
-description: Zet een taakomschrijving om in een volledige, begrensde Autonomous Coding Loop Prompt voor Claude Code, Cursor of Codex. Gebruik bij "maak een loop prompt voor X", "laat een agent X autonoom fixen", of als iemand een agent wil laten itereren zonder rommel of scope creep.
+description: Zet een taakomschrijving om in een volledige, begrensde Autonomous Coding Loop Prompt voor Claude Code, Cursor of Codex. Gebruik bij "maak een loop prompt voor X", "laat een agent X autonoom fixen", of als iemand een agent wil laten itereren zonder rommel of scope creep. Niet gebruiken bij taken die je direct zelf in een enkele beurt kunt uitvoeren.
 ---
 
 # Create Loop Prompt

@@ -2,6 +2,7 @@
 name: commit-discipline
 description: >-
   Voorkomt commit-spam: nooit autonoom committen tijdens werkbatches, werk verzamelen in de working tree, en op signaal van de gebruiker indelen in 3-7 thematische commits. Bevat het hergroepeer-recept voor als er toch te veel lokale commits staan. Gebruik bij elke commit-beslissing, bij "commit dit", "maak er commits van", "squash dit", en aan het eind van elke autonome werkbatch in een git-repo.
+  Niet gebruiken bij alleen-lezen onderzoek of vragen zonder git-wijzigingen.
 ---
 
 # Commit-discipline

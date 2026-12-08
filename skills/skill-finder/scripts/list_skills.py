@@ -13,6 +13,7 @@ from pathlib import Path
 
 CLAUDE = Path.home() / ".claude"
 SKILLS = CLAUDE / "skills"
+SKILL_ROOTS = [SKILLS, Path.home() / ".codex/skills", Path.home() / ".agents/skills"]
 PLUGIN_CACHE = CLAUDE / "plugins" / "cache"
 
 
@@ -29,7 +30,7 @@ def parse_frontmatter(text: str) -> dict:
                 out[key] = " ".join(buf).strip()
             key = fm.group(1)
             val = fm.group(2).strip()
-            buf = [] if val in (">", "|", "") else [val]
+            buf = [] if val in (">", "|", ">-", "|-", "") else [val]
         elif key:
             buf.append(line.strip())
     if key:
@@ -39,15 +40,21 @@ def parse_frontmatter(text: str) -> dict:
 
 def skill_files():
     """(voorvoegsel, pad) voor elke SKILL.md: eigen skills zonder, plugin-skills met `plugin:`."""
-    if SKILLS.exists():
-        for d in sorted(SKILLS.iterdir()):
-            if (d / "SKILL.md").is_file():
-                yield "", d / "SKILL.md"
-    if PLUGIN_CACHE.exists():
-        # cache/<marketplace>/<plugin>/<versie>/skills/<skill>/SKILL.md
-        for sk in sorted(PLUGIN_CACHE.glob("*/*/*/skills/*/SKILL.md")):
-            plugin = sk.parents[3].name
-            yield f"{plugin}:", sk
+    seen = set()
+    for root in SKILL_ROOTS:
+        if not root.exists():
+            continue
+        for directory in sorted(root.iterdir()):
+            skill = directory / "SKILL.md"
+            if skill.is_file() and skill.resolve() not in seen:
+                seen.add(skill.resolve())
+                yield "", skill
+    for cache in (PLUGIN_CACHE, Path.home() / ".codex/plugins/cache"):
+        if cache.exists():
+            # cache/<marketplace>/<plugin>/<versie>/skills/<skill>/SKILL.md
+            for sk in sorted(cache.glob("*/*/*/skills/*/SKILL.md")):
+                plugin = sk.parents[3].name
+                yield f"{plugin}:", sk
 
 
 def main(argv=None):
@@ -68,7 +75,7 @@ def main(argv=None):
         if f and f not in name.lower() and f not in desc.lower():
             continue
         print(f"- {name}: {desc[:160]}")
-    print(f"\n{len(rows)} skills in {SKILLS} en {PLUGIN_CACHE}")
+    print(f"\n{len(rows)} skills in Claude Code, Codex en gedeelde skillmappen")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 name: fix-loop
 description: >-
   Autonome fix-loop die een falende test, build of bug repareert tot het doelcommand groen is, met verse diagnose-workers per iteratie en een harde stop na 5 pogingen. Gebruik bij "fix deze bug", "maak de build groen", "deze test faalt", "/fix-loop", of elke failure met een herhaalbaar verificatiecommand. Token-zuinig alternatief voor een handmatige debug-sessie: de orchestrator implementeert nooit zelf en herdraait elke check met eigen exit code. Bedoeld voor failures met een herhaalbaar verificatiecommando die meerdere pogingen kunnen vergen; een losstaande ad-hoc bug zonder orchestratiebehoefte lost de hoofdsessie direct op met systematic-debugging.
+  Niet gebruiken bij nieuwe features of open ontwerpvragen zonder herhaalbaar falend commando.
 argument-hint: <failing command, foutmelding of bug-omschrijving>
 ---
 
@@ -66,4 +67,4 @@ Per iteratie:
 
 ## Eindrapport
 
-Antwoord-eerst: wat de fout was, wat de fix is (1-2 zinnen), welke files geraakt, bewijs (command + exit 0). Daarna eventueel een commit-groep-voorstel.
+Antwoord-eerst: wat de fout was, wat de fix is (1-2 zinnen), welke files geraakt, bewijs (command + exit 0). Daarna eventueel een commit-groep-voorstel. Draai voor een uiteindelijke push of PR eenmalig de lokale CI-pariteit (`node .poort/poort.mjs run push` of het repo-CI-script). Zijn Codex native Goals (`get_goal`/`create_goal`/`update_goal`) actief, houd dan het lopende fix-doel daarin bij voor live Pause/Play-besturing.

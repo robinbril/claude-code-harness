@@ -79,7 +79,11 @@ test('portOf', () => {
 // ---------- integratie: echte git-repo met echte hooks ----------
 
 function sh(cmd, cwd, env = {}) {
-  const r = spawnSync('sh', ['-c', cmd], { cwd, encoding: 'utf8', env: { ...process.env, ...env, CI: '', GITHUB_ACTIONS: '' } });
+  const r = spawnSync('sh', ['-c', cmd], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', ...env, CI: '', GITHUB_ACTIONS: '' },
+  });
   // git stuurt hook-output naar stderr; voor de asserts tellen beide.
   return { ...r, stdout: r.stdout + r.stderr };
 }

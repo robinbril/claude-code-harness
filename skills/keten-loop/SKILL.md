@@ -2,6 +2,7 @@
 name: keten-loop
 description: >-
   Orchestratie-chain die een einddoel end-to-end schipt door de loop-collectie aan elkaar te rijgen: sweep (recon) -> plan -> bouw-loop -> polijst-loop -> fix-loop -> onafhankelijke eind-verificatie. Het token-zuinige supergoal-alternatief: een evaluator-pass per gate in plaats van de volledige evaluator+council-machinerie, sonnet-workers overal waar het kan, alles op Claude-modellen. Gebruik bij "/keten-loop", "ship dit end-to-end maar goedkoper dan supergoal", of een niet-triviale feature die je niet wilt babysitten zonder een volle supergoal-run te betalen.
+  Niet gebruiken bij snelle bugfixes, losse eenbestand-edits of pure adviesvragen.
 argument-hint: >-
   <het einddoel: feature, refactor, redesign>
 ---
@@ -85,3 +86,8 @@ Elke fase of gate die iets in een browser bewijst, gebruikt een echte render met
 - Statische render: skill `render-proof` (headless Playwright-render naar PNG), of `npx --no-install playwright screenshot` (lokaal geinstalleerd). Lees het vooraf opgeschreven feit af.
 - Flow of gedrag (klik, zoek, navigeer): een e2e-test met skill `e2e` (`npx --no-install e2e run`).
 - Ingelogde of hover-state met echte data: de eigen browser van de gebruiker. Pagina's met klant- of persoonsgegevens nooit naar een extern model.
+
+## Codex Goals en pre-push CI-pariteit
+
+- **Codex native Goals:** zijn `get_goal`/`create_goal`/`update_goal` beschikbaar (`[features] goals = true`), registreer de chain bij start en update per fase-gate voor live Pause/Play-besturing.
+- **Pre-push CI-pariteit:** draai in stap 6 (Eind-VERIFY) en voor elke push/PR eenmalig de volledige lokale CI-pariteit (`node .poort/poort.mjs run push` of het repo-CI-script). Push nooit bij rood.

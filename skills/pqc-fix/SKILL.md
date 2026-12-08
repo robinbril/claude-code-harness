@@ -1,6 +1,6 @@
 ---
 name: pqc-fix
-description: Goal-modus die de vondsten uit /pqc-audit autonoom fixt, fase voor fase, met een rode-dan-groene test per vondst. Commit per fase op een eigen branch en opent een PR. Nooit merge, deploy of live sleutelrotatie.
+description: Goal-modus die de vondsten uit /pqc-audit autonoom fixt, fase voor fase, met een rode-dan-groene test per vondst. Commit per fase op een eigen branch en opent een PR. Nooit merge, deploy of live sleutelrotatie. Niet gebruiken zonder voorafgaande pqc-audit findings.json of voor algemene niet-crypto bugs.
 argument-hint: [tiers, standaard "FIX_NOW P1 P0"; "ga door" hervat]
 disable-model-invocation: true
 ---

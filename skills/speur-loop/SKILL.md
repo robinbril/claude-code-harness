@@ -2,6 +2,7 @@
 name: speur-loop
 description: >-
   Loop-until-dry vind-loop voor onbekende hoeveelheden: bugs, dead code, inconsistenties of research-claims (security-vondsten horen bij security-audit; deze loop kan die skill als lens draaien). Rondes van parallelle finders met verschillende lenzen, dedup, adversarial verificatie, en stoppen na 2 droge rondes. Gebruik bij "audit dit", "vind alle bugs", "check de hele codebase op X", "/speur-loop", of research waar een keer zoeken de staart mist. Vindt en bewijst; fixt zelf niks (handoff naar /fix-loop of /bouw-loop).
+  Niet gebruiken bij het direct doorvoeren van fixes of een snelle controle van een enkel bestand.
 argument-hint: >-
   <wat te vinden: bugs, security, dead code, claims, ...>
 ---

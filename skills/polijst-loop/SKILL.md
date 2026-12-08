@@ -1,6 +1,6 @@
 ---
 name: polijst-loop
-description: Kwaliteits-loop die een UI, tekst of deliverable iteratief verbetert via score-tegen-rubric, gerichte fixes en een verse judge per ronde, tot de score plateaut. Gebruik bij "maak dit mooier/beter", "polish deze pagina", "/polijst-loop", "haal dit naar niveau", of na een eerste werkende versie die nog niet af voelt. Stopt automatisch bij plateau of 4 rondes; verbrandt geen tokens aan eindeloos rondpoetsen. Verfijnt een REEDS BESTAANDE versie; het eerste ontwerp of de eerste bouw van een UI hoort bij design-taste-frontend of redesign-existing-projects.
+description: Kwaliteits-loop die een UI, tekst of deliverable iteratief verbetert via score-tegen-rubric, gerichte fixes en een verse judge per ronde, tot de score plateaut. Gebruik bij "maak dit mooier/beter", "polish deze pagina", "/polijst-loop", "haal dit naar niveau", of na een eerste werkende versie die nog niet af voelt. Stopt automatisch bij plateau of 4 rondes; verbrandt geen tokens aan eindeloos rondpoetsen. Verfijnt een REEDS BESTAANDE versie; het eerste ontwerp of de eerste bouw van een UI hoort bij design-taste-frontend of redesign-existing-projects. Niet gebruiken bij eerste bouw vanaf nul of pure backend-bugfixes zonder kwaliteitsrubric.
 argument-hint: >-
   <wat gepolijst moet worden: pagina, component, tekst, deck>
 ---
