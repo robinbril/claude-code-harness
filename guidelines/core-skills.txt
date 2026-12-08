@@ -1,0 +1,27 @@
+# Curated 25 core skills for `bash install.sh --core`
+# Fits cleanly inside Claude Code, Codex, and Antigravity skill frontmatter budgets (~14 KB, 0 silent truncation).
+batch-grill-me
+bouw-loop
+code-audit
+commit-discipline
+council
+data-visualization
+design-taste-frontend
+dicht-loop
+e2e
+e2e-rules
+emil-design-eng
+find-bugs
+fix-loop
+goal
+keten-loop
+office-docs
+pre-pr-gates
+projectstructuur
+rea
+render-proof
+repo-hygiene
+superaudit
+supergoal
+systematic-debugging
+wiki

@@ -14,35 +14,25 @@ Before implementing:
 - State your assumptions explicitly. If uncertain, ask.
 - If multiple interpretations exist, present them, don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- Reserve interview/grill phases (`batch-grill-me`) for ambiguous multi-step interactive tasks with real design choices. Execute clear bugfixes, bounded tasks and headless runs directly.
 
 ## 2. Simplicity First
 
 **Minimum code that solves the problem. Nothing speculative.**
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
+- No features, abstractions, or configurability beyond what was asked.
 - No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+- If 200 lines can be 50, rewrite it.
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+Ask: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
 ## 3. Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it, don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: every changed line should trace directly to the user's request.
+- Don't "improve" adjacent code, comments, formatting, or working code. Match existing style.
+- Remove imports/variables/functions YOUR changes orphaned. Mention pre-existing dead code, don't delete it.
+- Every changed line must trace directly to the user's request.
 
 ## 4. Goal-Driven Execution
 
@@ -53,16 +43,15 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
-For multi-step tasks, state a brief plan:
+For multi-step tasks (3+ steps), auto-activate Goal-mode (or native goal workflows on Codex) with a verifiable finish line and parallel execution where safe:
 
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+1. [Step] -> verify: [check]
+2. [Step] -> verify: [check]
+3. [Step] -> verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work")
-require constant clarification.
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
 ## 5. Verify Before "Done"
 
@@ -70,20 +59,20 @@ require constant clarification.
   End with `VERIFIED: <what ran> -> <real output>` or `UNVERIFIED: <why not>`. Enforced by
   `verified-claim-guard`.
 - Something a human must see: a real render (skill `render-proof`) or an e2e run (skill `e2e`).
+- **Pre-push CI parity:** during editing, run only fast targeted checks. Right before `git push` or `gh pr create`, run the full local CI parity check once; never push red.
+- Keep going until everything is green. Work is done only when every test, typecheck, lint and check the work touches is green, including red you did not cause. Red means find the cause and fix it, not report and stop. A slow machine is not an end point: run smaller (per file), serially or in CI. Stop only at a hard stop (production, sending, paying, a credential, irreversible delete) or an external block; then name the exact last proven step.
 
 ## 6. Look It Up, Don't Assume
 
 - Identifiers, existing concepts, where it really runs, every call site: read the source before typing.
 - Follow the contract of two sibling implementations.
 
-## 7. Structure
+## 7. Structure & Context Budget
 
-- Files 200 to 400 lines; 800 is the hard limit. A file growing past it gets split by
-  responsibility before you build on. Functions under 50 lines, nesting at most 4.
-- The root explains the project: entrypoints, manifests, README and config that tooling needs there.
-- Folders are named for their responsibility. New project: group by feature. Existing repo: follow
-  the layout that is already there.
-- Dependencies flow one way: UI to domain to data. Domain logic stays free of framework, database and HTTP.
+- **Context budget:** keep root instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) <= 6 KB and nested ones <= 4 KB. Keep one single source of rules across harnesses; move reference tables to on-demand `docs/`.
+- Files 200 to 400 lines; 800 is the hard limit. Split growing files by responsibility before building on. Functions under 50 lines, nesting at most 4.
+- The root explains the project: entrypoints, manifests, README and required tool config.
+- Group by responsibility (new project: by feature; existing repo: follow current layout). Dependencies flow one way: UI to domain to data, domain free of framework/DB/HTTP.
 - New repo or reorganisation: skill `projectstructuur`.
 
 ## 8. Models
@@ -101,7 +90,6 @@ require constant clarification.
 
 - Delete, push, send or production deploy: first write
   `BLAST RADIUS: what dies, collateral scope, reversible?` and wait for a yes.
-- After tests and builds, clean up what you made: temp folders, containers, worktrees and caches.
 - Never commit or push on your own (skill `commit-discipline`).
 - The same correction given twice becomes a rule or a skill, not a third correction.
 
