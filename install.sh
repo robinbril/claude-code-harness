@@ -1,47 +1,130 @@
 #!/usr/bin/env bash
-# Claude Harness - installer (macOS / Linux)
-# Kopieert de skills naar ~/.claude/skills/ en plaatst de CLAUDE.md.
-# Raakt je bestaande skills/settings niet aan; maakt back-ups van wat het vervangt.
+# Dev Harness v2.0.0 - Multi-harness installer (macOS / Linux)
+# Ondersteunt Claude Code (standaard), Codex (--codex), Antigravity (--antigravity),
+# kern-profiel (--core: 25 skills binnen contextbudget), persistent memory + Obsidian wiki (--with-memory),
+# optionele staff-engineer SOUL (--with-soul) en optionele hooks (--with-optional-hooks).
+# Maakt altijd een timestamped back-up voor iets wordt vervangen.
 #
-# Draaien:  bash install.sh
+# Voorbeelden:
+#   bash install.sh                                  # alle 54 skills + CLAUDE.md + kern-hooks
+#   bash install.sh --core --with-memory             # 25 kern-skills + Obsidian/memory-module
+#   bash install.sh --core --codex --antigravity     # sync over alle 3 harnassen
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-claude="${HOME}/.claude"
-skills_dst="${claude}/skills"
 stamp="$(date +%Y-%m-%d_%H%M%S)"
 
-mkdir -p "$skills_dst"
+profile="all"
+with_memory=0
+with_soul=0
+with_optional_hooks=0
+target_codex=0
+target_antigravity=0
 
-copied=0
-for d in "$here"/skills/*/; do
-  name="$(basename "$d")"
-  dst="${skills_dst}/${name}"
-  if [ -e "$dst" ]; then
-    mv "$dst" "${dst}.bak-${stamp}"
-    echo "  back-up: ${name} -> ${name}.bak-${stamp}"
-  fi
-  cp -R "$d" "$dst"
-  copied=$((copied+1))
+for arg in "$@"; do
+  case "$arg" in
+    --core) profile="core" ;;
+    --all) profile="all" ;;
+    --with-memory) with_memory=1 ;;
+    --with-soul) with_soul=1 ;;
+    --with-optional-hooks) with_optional_hooks=1 ;;
+    --codex) target_codex=1 ;;
+    --antigravity) target_antigravity=1 ;;
+    -h|--help)
+      sed -n '2,12p' "$0"
+      exit 0
+      ;;
+    *) echo "Onbekende optie: $arg (gebruik --help)" >&2; exit 2 ;;
+  esac
 done
-echo "Skills geplaatst: ${copied}"
 
-if [ -e "${claude}/CLAUDE.md" ]; then
-  cp "${claude}/CLAUDE.md" "${claude}/CLAUDE.md.bak-${stamp}"
-  echo "Bestaande CLAUDE.md geback-upt"
-fi
-cp "${here}/guidelines/CLAUDE.md" "${claude}/CLAUDE.md"
+install_skills_into() {
+  local skills_dst="$1"
+  mkdir -p "$skills_dst"
+  local copied=0
+  if [ "$profile" = "core" ] && [ -f "${here}/guidelines/core-skills.txt" ]; then
+    while IFS= read -r name; do
+      [[ -z "$name" || "$name" == \#* ]] && continue
+      local src="${here}/skills/${name}"
+      [ -d "$src" ] || continue
+      local dst="${skills_dst}/${name}"
+      [ -e "$dst" ] && mv "$dst" "${dst}.bak-${stamp}"
+      cp -R "$src" "$dst"
+      copied=$((copied+1))
+    done < "${here}/guidelines/core-skills.txt"
+  else
+    for d in "$here"/skills/*/; do
+      local name
+      name="$(basename "$d")"
+      local dst="${skills_dst}/${name}"
+      [ -e "$dst" ] && mv "$dst" "${dst}.bak-${stamp}"
+      cp -R "$d" "$dst"
+      copied=$((copied+1))
+    done
+  fi
+  echo "Skills geplaatst (${profile}) in ${skills_dst}: ${copied}"
+}
+
+backup_and_copy() {
+  local src="$1"
+  local dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if [ -e "$dst" ]; then
+    cp "$dst" "${dst}.bak-${stamp}"
+  fi
+  cp "$src" "$dst"
+}
+
+# 1. Claude Code (altijd)
+claude="${HOME}/.claude"
+install_skills_into "${claude}/skills"
+backup_and_copy "${here}/guidelines/CLAUDE.md" "${claude}/CLAUDE.md"
 echo "CLAUDE.md geplaatst in ${claude}"
 
-# Hooks (commit-guard, verified-claim-guard) voor de script-install route
+if [ "$with_soul" = 1 ]; then
+  backup_and_copy "${here}/guidelines/SOUL.md" "${claude}/SOUL.md"
+  echo "SOUL.md geplaatst in ${claude}"
+fi
+
 hooks_dst="${claude}/claude-code-harness/hooks"
 mkdir -p "$hooks_dst"
 cp "${here}/hooks/commit-guard.js" "${here}/hooks/verified-claim-guard.js" "$hooks_dst/"
-mkdir -p "${claude}/claude-code-harness/tools"
-rm -rf "${claude}/claude-code-harness/tools/worktree-care"
-cp -R "${here}/tools/worktree-care" "${claude}/claude-code-harness/tools/worktree-care"
-echo "Hooks geplaatst in ${hooks_dst}, worktree-care in ${claude}/claude-code-harness/tools"
+if [ "$with_optional_hooks" = 1 ] && [ -d "${here}/hooks/optional" ]; then
+  mkdir -p "${hooks_dst}/optional"
+  cp "${here}"/hooks/optional/*.js "${hooks_dst}/optional/"
+  echo "Kern-hooks + optionele hooks geplaatst in ${hooks_dst}"
+else
+  echo "Kern-hooks geplaatst in ${hooks_dst}"
+fi
+
+# 2. Optioneel: Codex
+if [ "$target_codex" = 1 ]; then
+  codex="${HOME}/.codex"
+  install_skills_into "${codex}/skills"
+  backup_and_copy "${here}/guidelines/AGENTS.md" "${codex}/AGENTS.md"
+  echo "AGENTS.md geplaatst in ${codex}"
+fi
+
+# 3. Optioneel: Antigravity
+if [ "$target_antigravity" = 1 ]; then
+  install_skills_into "${HOME}/.agents/skills"
+  backup_and_copy "${here}/guidelines/AGENTS.md" "${HOME}/.gemini/GEMINI.md"
+  echo "GEMINI.md geplaatst in ${HOME}/.gemini"
+fi
+
+# 4. Optioneel: Persistent Memory + Obsidian LLM-wiki vault
+if [ "$with_memory" = 1 ]; then
+  wiki_dir="${HOME}/wiki"
+  mkdir -p "${wiki_dir}/sources" "${wiki_dir}/summaries" "${wiki_dir}/entities" "${wiki_dir}/concepts"
+  if [ ! -f "${wiki_dir}/SCHEMA.md" ]; then
+    cp "${here}/modules/memory/obsidian/SCHEMA.md" "${wiki_dir}/SCHEMA.md"
+    echo "Obsidian wiki SCHEMA.md geplaatst in ${wiki_dir}"
+  fi
+  if [ ! -f "${wiki_dir}/index.md" ]; then
+    printf "# Wiki Index\n\n## Entities\n\n## Concepts\n\n## Summaries\n" > "${wiki_dir}/index.md"
+  fi
+  echo "Memory-module klaar onder ${here}/modules/memory (draai daar 'bash install.sh' voor session-capture hooks)."
+fi
 
 echo ""
-echo "Klaar. Herstart Claude Code. De skills triggeren vanzelf (of typ '/')."
-echo "Optioneel: merge examples/settings.json in ~/.claude/settings.json om de hooks (commit-guard, verified-claim-guard, worktree-care) aan te zetten."
+echo "Klaar. Herstart je agent-harness. Skills triggeren vanzelf of via '/naam'."

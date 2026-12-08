@@ -1,14 +1,15 @@
 <p align="center"><img src="assets/banner.svg" alt="Dev Harness voor Claude Code: werkregels, skills, hooks en poort" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/versie-1.20.1-5B50E6" alt="versie 1.20.1">
-<img src="https://img.shields.io/badge/skills-53-111827" alt="53 skills">
-<img src="https://img.shields.io/badge/hooks-4-111827" alt="4 hooks">
+<img src="https://img.shields.io/badge/versie-2.0.0-5B50E6" alt="versie 2.0.0">
+<img src="https://img.shields.io/badge/skills-54-111827" alt="54 skills">
+<img src="https://img.shields.io/badge/hooks-4%20%2B%204%20optioneel-111827" alt="4 kern-hooks + 4 optioneel">
+<img src="https://img.shields.io/badge/harnassen-Claude%20%7C%20Codex%20%7C%20Antigravity-111827" alt="Claude Code, Codex en Antigravity">
 <img src="https://img.shields.io/badge/licentie-MIT-2ea44f" alt="licentie MIT">
 <a href="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml"><img src="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-<p align="center"><b>Van prompt tot bewezen resultaat.</b><br>Werkregels die altijd geladen zijn, 53 skills die zichzelf inzetten, hooks die afdwingen wat regels alleen vragen, en een quality gate die elk resultaat aan bewijs koppelt.</p>
+<p align="center"><b>Van prompt tot bewezen resultaat, over alle agent-harnassen.</b><br>Een complete Agent Engineering Suite: lichte werkregels (<= 6 KB) met 1 bron voor Claude Code, Codex en Antigravity, 54 gecureerde skills met 100% negatieve grenzen, persistent geheugen + Obsidian LLM-wiki, deterministische hooks, <code>worktree-care</code> en de <code>poort</code> quality gate.</p>
 
 ## Het probleem
 
@@ -21,14 +22,16 @@ AI-coding agents falen voorspelbaar, en altijd op dezelfde vier manieren:
 | **Scope-drift** | Ongevraagde wijzigingen naast de taak maken elke diff onreviewbaar | Chirurgische wijzigingen: elke regel is herleidbaar naar het verzoek |
 | **Onbewezen "klaar"** | Succes geclaimd zonder dat er iets gedraaid is | Een klaar-claim na een wijziging vraagt `VERIFIED:` met een geslaagde check daarna, of een eerlijke `UNVERIFIED:`; een hook blokkeert al het andere |
 
-## Wat je krijgt
+## Wat je krijgt (de 6 pijlers van v2.0.0)
 
-| Laag | Wat het afdwingt |
-|---|---|
-| **Werkregels** | Tien regels in `guidelines/CLAUDE.md`, bij elke sessie geladen: denken voor bouwen, minimale diffs, verplicht bewijs, modelrouting |
-| **53 skills** | Beproefde methodes per type werk, van root-cause debugging tot autonome build-loops. Claude kiest zelf, of jij roept aan met `/naam` |
-| **4 hooks** | Deterministische bewaking buiten het model om: secrets uit commits, geen klaar-claim zonder bewijs, geen volle schijf door agents |
-| **poort** | Quality gate voor je eigen repo's: checks per commit en push, en een PR-gate die bewijs aan de exacte commit bindt |
+| Pijler | Inhoud | Wat het afdwingt |
+|---|---|---|
+| **1. Werkregels + Sync** | `guidelines/CLAUDE.md`, `guidelines/AGENTS.md`, `guidelines/SOUL.md`, `docs/philosophy.md`, `tools/multi-harness-sync/` | Alle root-contracten <= 6 KB, gegenereerd uit 1 bron voor Claude Code, Codex en Antigravity zonder drift |
+| **2. 54 skills** | `skills/` + `guidelines/core-skills.txt` (25 kern-skills) | Beproefde methodes met 100% negatieve grenzen (`Niet gebruiken bij:`), Auto-Goal, Codex native Pause/Play Goals, `superaudit`, `humanizer`, `pqc-audit`/`pqc-fix` en autonome loops |
+| **3. Persistent geheugen + Obsidian Wiki** | `modules/memory/` (`infinite-agent-memory` + graph + admission filter) en `skills/wiki/` + `modules/memory/obsidian/SCHEMA.md` | Sessie-overstijgend geheugen met `PROJECT_INDEX.json` code-query, `[[wikilinks]]`, `ingest/query/lint` en een Obsidian-klare kennisbank (`~/wiki/`) |
+| **4. Hooks (4 kern + 4 optioneel)** | `hooks/` (incl. `worktree-care`) en `hooks/optional/` | Deterministische bewaking buiten het model om: secrets blokkeren, `VERIFIED:` afdwingen, schijf beschermen tegen volle werkbomen, plus optionele anti-slop, watermark-strip, render-audit en outbound-voice guards |
+| **5. poort + worktree-care** | `tools/poort/` (v0.4.2) en `tools/worktree-care/` | Quality gate per commit en push, pre-push CI-pariteit, commit-gebonden PR-bewijs en veilig opruimen van stille agent-werkbomen |
+| **6. Harness-optimalisatie** | `tools/harness-guard/`, `tools/ablation/`, `tools/ui-render-guard/` | Context-budgetten, MCP-hygiene, geblindeerde A/B/C-ablatie-scorecards en zero-backend Chromium UI-render-bewijs |
 
 <img src="assets/zo-werkt-het.svg" alt="Prompt, werkregels, skill, hooks, bewijs" width="100%">
 
@@ -40,21 +43,33 @@ AI-coding agents falen voorspelbaar, en altijd op dezelfde vier manieren:
 /plugin install dev-harness --marketplace robinbril/claude-code-harness
 ```
 
-**Of met het installatiescript**, als je de bestanden in je eigen `~/.claude` wilt:
+**Of met het multi-harness profiel-installatiescript:**
 
 ```bash
 git clone https://github.com/robinbril/claude-code-harness.git
 cd claude-code-harness
+
+# Standaard: alle 54 skills + CLAUDE.md + kern-hooks in ~/.claude
 bash install.sh
+
+# Aanbevolen licht profiel: 25 kern-skills (binnen contextbudget) + Obsidian wiki/memory
+bash install.sh --core --with-memory
+
+# Volledige multi-harness suite: Claude Code + Codex + Antigravity + SOUL + optionele hooks
+bash install.sh --core --with-memory --with-soul --with-optional-hooks --codex --antigravity
 ```
 
-Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1`. Beide scripts maken eerst een back-up van wat ze vervangen. Herstart Claude Code daarna.
+Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1`. Elk script maakt eerst een timestamped back-up van wat het vervangt. Herstart je agent-harness daarna.
 
-| | Plugin | Script |
-|---|---|---|
-| Skills | Automatisch | Naar `~/.claude/skills/` |
-| Werkregels | Via een `SessionStart`-hook | Worden `~/.claude/CLAUDE.md` |
-| Hooks | Direct actief via `hooks/hooks.json` | Merge `examples/settings.json` in `~/.claude/settings.json` |
+| Vlag | Effect |
+|---|---|
+| `--core` | Installeert alleen de 25 dagelijkse kern-skills uit `guidelines/core-skills.txt` zodat frontmatter onder het contextbudget blijft |
+| `--all` | Installeert alle 54 skills (standaard) |
+| `--with-memory` | Maakt `~/wiki/` aan met `SCHEMA.md` en `index.md` voor Obsidian + LLM-wiki; `modules/memory/install.sh` activeert de session-capture hooks |
+| `--with-soul` | Plaatst het optionele Staff Engineer operating contract (`guidelines/SOUL.md`) |
+| `--with-optional-hooks` | Plaatst de 4 extra guards uit `hooks/optional/` (`anti-slop-guard`, `watermark-strip`, `stop-render-audit`, `outbound-voice`) |
+| `--codex` | Plaatst `guidelines/AGENTS.md` en skills ook in `~/.codex/` |
+| `--antigravity` | Plaatst `guidelines/AGENTS.md` naar `~/.gemini/GEMINI.md` en skills in `~/.agents/skills/` |
 
 ## Uitgelicht: `/rea`
 
@@ -111,6 +126,7 @@ Elke skill activeert automatisch op zijn onderwerp, of roep hem aan met `/naam` 
 | `council` | Zware, moeilijk omkeerbare beslissingen via onafhankelijke adviseurs, blinde peer-review en synthese |
 | `batch-grill-me` | Een plan doorvragen tot elke beslissing genomen is, alle open vragen per ronde tegelijk |
 | `projectstructuur` | Repo-indeling ontwerpen, veilig herstructureren en bewaken |
+| `wiki` | Persistent LLM-wiki en Obsidian-kennisbank (`~/wiki/`): bronnen verwerken (`ingest`), bevragen (`query`) en op links/gezondheid controleren (`lint`) |
 
 ### Kwaliteit en git
 
@@ -228,6 +244,8 @@ Deterministische scripts die op vaste momenten in Claude Code meedraaien, onafha
 | `verified-claim-guard` | `Stop` | Blokkeert een klaar-claim na een muterende beurt zonder echte tool-observatie; `UNVERIFIED:` mag altijd |
 | `worktree-care` | `PreToolUse`, `PostToolUse`, `SubagentStop`, `SessionEnd` | Weigert builds, installaties, testruns en nieuwe werkbomen als de schijf bijna vol is. Ruimt zelf op zodra je `autoSweep` aanzet |
 
+Optionele guards onder [`hooks/optional/`](hooks/optional/README.md) (fail-open, te activeren via `--with-optional-hooks`): `anti-slop-guard.js`, `watermark-strip.js`, `stop-render-audit.js` en `outbound-voice.js`.
+
 Twee instellingen ontbreken bewust in `examples/settings.json`: `defaultMode: auto` slaat permissie-prompts over, en `remoteControlAtStartup` koppelt elke sessie aan Remote Control. Beide verdienen een eigen, bewuste keuze.
 
 ## MCP-servers
@@ -281,11 +299,41 @@ Elke subagent en elke sessie krijgt een eigen werkboom, met eigen dependencies e
 
 Instellingen in `~/.config/worktree-care/config.json`; `roots` (waar je repo's staan) en `autoSweep: true` zetten het automatische deel aan. `minFreeGB` is de vloer; `WORKTREE_CARE_SKIP=<reden>` voor een commando slaat hem één keer over. De melding aan de agent noemt die twee niet: dat is aan jou. Alle sleutels staan in [`lib/config.mjs`](tools/worktree-care/lib/config.mjs).
 
+## Persistent geheugen en Obsidian LLM-wiki
+
+De suite combineert twee lagen voor kennis die over sessies heen meegroeit:
+
+1. **Automatische sessie- en code-memory ([`modules/memory/`](modules/memory/README.md)):** slaat bij elke sessie feiten, beslissingen en open werk op, filtert ruis via een admission-filter (`memory-admission.js`), ondersteunt Claude Code, Codex (inclusief `response_item`-transcripts) en Antigravity (`antigravity-adapter.js`), en bouwt een `PROJECT_INDEX.json` + kennisgrafiek op. Activeer de hooks met `cd modules/memory && bash install.sh`.
+2. **Obsidian LLM-wiki (`skills/wiki/` + [`modules/memory/obsidian/SCHEMA.md`](modules/memory/obsidian/SCHEMA.md)):** een platte markdown-vault onder `~/wiki/` met `[[wikilinks]]`, `index.md`, `sources/`, `entities/`, `concepts/` en `summaries/`. Open `~/wiki/` direct in Obsidian voor de grafiekweergave en laat de agent via `/wiki` bronnen toevoegen (`ingest`), vragen beantwoorden uit bestaande kennis (`query`) of dode links en tegenspraken opsporen (`lint`).
+
+## Harness-optimalisatietools
+
+Vier losse, zero-dependency Node 22 tools onder `tools/` om je harness meetbaar licht, schoon, gesynchroniseerd en bewijsbaar te houden (plus 100% negatieve-grensdekking op alle 54 skill-frontmatters, afgedwongen in CI):
+
+| Tool | Doel | Startpunt |
+|---|---|---|
+| `tools/multi-harness-sync` | Genereert `CLAUDE.md`, `AGENTS.md` en `GEMINI.md` vanuit 1 enkele kernbron en faalt in `--check`-modus op drift tussen Claude Code, Codex en Antigravity | `node tools/multi-harness-sync/sync-harnesses.mjs --check --policy ./my-policy` ([docs](tools/multi-harness-sync/README.md)) |
+| `tools/harness-guard` | Bewaakt context-budgetten (root <= 6 KB, genest <= 4 KB, skill-frontmatter <= 25 KB), nul dubbele `claude-*`/`source-command-*`-prefixes, 100% negatieve grenzen en MCP-hygiene (<= 10 actieve servers, geen dode lokale paden) | `node tools/harness-guard/check-harness.mjs --root . --skills ./skills` ([docs](tools/harness-guard/README.md)) |
+| `tools/ablation` | Geblindeerde 3-conditie ablation-kit (`A` baseline, `B` gecomprimeerd, `C` zero-prose controle) met cross-model judging en een deterministische `teller/noemer`-scorecard plus prune-oordeel | `node tools/ablation/scorecard.mjs --results results.json --blind-key blind_key.json --judge-scores blind_judge_scores.json` ([docs](tools/ablation/README.md)) |
+| `tools/ui-render-guard` | Zero-backend Playwright Chromium render-guard (`assertRenderedHtml`) op `[1440, 390]`: 0 `pageerror`, 0 `console.error`, 0 px overflow, 0 onopgeloste `var(--...)` en 0 gelekte `[data-state="closed"]`-dialogen of klikbare `opacity: 0`-elementen | [`tools/ui-render-guard/README.md`](tools/ui-render-guard/README.md) |
+
+## Geconsolideerde repo's
+
+Vanaf v2.0.0 bundelt `claude-code-harness` alle losse harness-projecten in een enkele onderhouden suite. De volgende losse repo's zijn hierin opgegaan en gearchiveerd:
+
+| Vorige repo | Nu in `claude-code-harness` |
+|---|---|
+| `claude-harness-public` | `guidelines/AGENTS.md`, `docs/philosophy.md`, `hooks/optional/`, `tools/harness-guard/` |
+| `claude-supergoal` | `skills/supergoal/` (incl. evaluator-gate, council-gate en Codex native Pause/Play Goals) |
+| `claude-loops` | `skills/{bouw,fix,polijst,speur,dicht,waak,keten}-loop/` |
+| `infinite-agent-memory` | `modules/memory/` (volledige memory engine, graph, admission-filter, Codex/Antigravity adapters en 70 tests) |
+| `soul-md` | `guidelines/SOUL.md` (`install.sh --with-soul`) |
+
 ## Onderhoud en CI
 
 Overnemen, onderhouden, herstructureren en opschonen per onderwerp: [`docs/ONDERHOUD.md`](docs/ONDERHOUD.md).
 
-Elke PR en push naar `main` draait CI: skill-namen en frontmatter, dekking van elke skill in deze README en `docs/ONDERHOUD.md`, versie- en hook-consistentie, geen persoonlijke paden, syntax van alle scripts, README-visuals reproduceerbaar uit `assets/visuals.json`, gedragstests van de hooks, supergoal en skill-tools (`tests/`), de volledige poort-testsuite en de repo-hygiene-e2e.
+Elke PR en push naar `main` draait CI: skill-namen, frontmatter en 100% negatieve-grensdekking op alle 54 skills, `guidelines/{CLAUDE,AGENTS,SOUL}.md` <= 6 KB, dekking van elke skill in deze README en `docs/ONDERHOUD.md`, versie- en hook-consistentie, persoonlijke-pad- en IP-lekscan over de hele repo inclusief `modules/memory/`, syntax van alle shell/Python/Node-scripts, README-visuals reproduceerbaar uit `assets/visuals.json`, gedragstests (`tests/` incl. `worktree-care`), de volledige `tools/poort`-testsuite, de volledige `modules/memory`-testsuite, de `repo-hygiene` e2e-suite en de `superaudit`-tests.
 
 ## Statusline (optioneel)
 

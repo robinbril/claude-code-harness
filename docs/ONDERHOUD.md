@@ -26,7 +26,7 @@ Lees docs/ONDERHOUD.md. Neem deze harness per onderwerp met mij door, volgens se
 
    | # | Onderwerp | Uit deze repo |
    |---|---|---|
-   | 1 | Methodiek | `skill-finder`, `systematic-debugging`, `council`, `batch-grill-me`, `projectstructuur`, `rea` |
+   | 1 | Methodiek | `skill-finder`, `systematic-debugging`, `council`, `batch-grill-me`, `projectstructuur`, `rea`, `wiki` |
    | 2 | Kwaliteit en git | `superaudit`, `find-bugs`, `code-audit`, `commit-discipline`, `repo-hygiene`, `render-proof`, `pre-pr-gates`, `pqc-audit` |
    | 3 | Loops en autonoom bouwen | `goal`, `supergoal`, `keten-loop`, `bouw-loop`, `polijst-loop`, `fix-loop`, `speur-loop`, `dicht-loop`, `pqc-fix`, `waak-loop`, `createloopprompt` |
    | 4 | Frontend-design | `design-taste-frontend`, `redesign-existing-projects`, `emil-design-eng`, `make-interfaces-feel-better`, `ux-heuristics`, `frontend-gotchas`, `fixing-accessibility`, `transitions-dev` |
@@ -37,7 +37,7 @@ Lees docs/ONDERHOUD.md. Neem deze harness per onderwerp met mij door, volgens se
    | 9 | Hooks | `guidelines`, `commit-guard`, `verified-claim-guard`, `worktree-care` |
    | 10 | MCP-servers | `examples/mcp.json`: per server kiezen, zie README |
    | 11 | Werkregels in `guidelines/CLAUDE.md` | Per sectie kiezen |
-   | 12 | Externe repo's, optioneel | [mattpocock/skills](https://github.com/mattpocock/skills) (TDD, specs, tickets), [morluto/rea](https://github.com/morluto/rea) (de motor achter skill `rea`; eigen MCP-server optioneel), [robinbril/infinite-agent-memory](https://github.com/robinbril/infinite-agent-memory) (blijvend geheugen) |
+   | 12 | Persistent geheugen en externe repo's | Ingebouwd in `modules/memory/` + `skills/wiki/` (voorheen `infinite-agent-memory`); extern optioneel: [mattpocock/skills](https://github.com/mattpocock/skills) (TDD, specs, tickets), [morluto/rea](https://github.com/morluto/rea) (de motor achter skill `rea`) |
    | 13 | Je eigen bestaande harness uitdunnen | Per overlap, ongebruikte skill of migratierest een vraag, volgens deel 4 |
 
 3. **Uitvoeren.** Alleen wat je bevestigde, een onderwerp tegelijk. Back-up voor elke wijziging; diff tonen voor `CLAUDE.md` en `settings.json`. Bestaat een skill al onder dezelfde naam: vergelijken en voorleggen, niet overschrijven.
