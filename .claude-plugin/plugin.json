@@ -1,7 +1,7 @@
 {
   "name": "dev-harness",
-  "description": "Unified Agent Engineering Suite for Claude Code, Codex and Antigravity: <=6KB multi-harness guidelines, 54 skills with 100% negative boundaries, persistent memory + Obsidian LLM-wiki, hooks, worktree-care and the poort quality gate.",
-  "version": "2.0.0",
+  "description": "Unified Agent Engineering Suite for Claude Code, Codex and Antigravity: <=6KB multi-harness guidelines, 55 skills with 100% negative boundaries, persistent memory + Obsidian LLM-wiki, hooks, worktree-care and the poort quality gate.",
+  "version": "2.1.0",
   "author": {
     "name": "Robin Bril",
     "url": "https://github.com/robinbril"
@@ -19,6 +19,7 @@
     "frontend",
     "react",
     "hooks",
-    "workflows"
+    "workflows",
+    "seo"
   ]
 }

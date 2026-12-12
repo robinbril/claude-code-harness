@@ -1,15 +1,15 @@
 <p align="center"><img src="assets/banner.svg" alt="Dev Harness voor Claude Code: werkregels, skills, hooks en poort" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/versie-2.0.0-5B50E6" alt="versie 2.0.0">
-<img src="https://img.shields.io/badge/skills-54-111827" alt="54 skills">
+<img src="https://img.shields.io/badge/versie-2.1.0-5B50E6" alt="versie 2.1.0">
+<img src="https://img.shields.io/badge/skills-55-111827" alt="55 skills">
 <img src="https://img.shields.io/badge/hooks-4%20%2B%204%20optioneel-111827" alt="4 kern-hooks + 4 optioneel">
 <img src="https://img.shields.io/badge/harnassen-Claude%20%7C%20Codex%20%7C%20Antigravity-111827" alt="Claude Code, Codex en Antigravity">
 <img src="https://img.shields.io/badge/licentie-MIT-2ea44f" alt="licentie MIT">
 <a href="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml"><img src="https://github.com/robinbril/claude-code-harness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-<p align="center"><b>Van prompt tot bewezen resultaat, over alle agent-harnassen.</b><br>Een complete Agent Engineering Suite: lichte werkregels (<= 6 KB) met 1 bron voor Claude Code, Codex en Antigravity, 54 gecureerde skills met 100% negatieve grenzen, persistent geheugen + Obsidian LLM-wiki, deterministische hooks, <code>worktree-care</code> en de <code>poort</code> quality gate.</p>
+<p align="center"><b>Van prompt tot bewezen resultaat, over alle agent-harnassen.</b><br>Een complete Agent Engineering Suite: lichte werkregels (<= 6 KB) met 1 bron voor Claude Code, Codex en Antigravity, 55 gecureerde skills met 100% negatieve grenzen, persistent geheugen + Obsidian LLM-wiki, deterministische hooks, <code>worktree-care</code> en de <code>poort</code> quality gate.</p>
 
 ## Het probleem
 
@@ -22,12 +22,12 @@ AI-coding agents falen voorspelbaar, en altijd op dezelfde vier manieren:
 | **Scope-drift** | Ongevraagde wijzigingen naast de taak maken elke diff onreviewbaar | Chirurgische wijzigingen: elke regel is herleidbaar naar het verzoek |
 | **Onbewezen "klaar"** | Succes geclaimd zonder dat er iets gedraaid is | Een klaar-claim na een wijziging vraagt `VERIFIED:` met een geslaagde check daarna, of een eerlijke `UNVERIFIED:`; een hook blokkeert al het andere |
 
-## Wat je krijgt (de 6 pijlers van v2.0.0)
+## Wat je krijgt (de 6 pijlers van v2.1.0)
 
 | Pijler | Inhoud | Wat het afdwingt |
 |---|---|---|
 | **1. Werkregels + Sync** | `guidelines/CLAUDE.md`, `guidelines/AGENTS.md`, `guidelines/SOUL.md`, `docs/philosophy.md`, `tools/multi-harness-sync/` | Alle root-contracten <= 6 KB, gegenereerd uit 1 bron voor Claude Code, Codex en Antigravity zonder drift |
-| **2. 54 skills** | `skills/` + `guidelines/core-skills.txt` (25 kern-skills) | Beproefde methodes met 100% negatieve grenzen (`Niet gebruiken bij:`), Auto-Goal, Codex native Pause/Play Goals, `superaudit`, `humanizer`, `pqc-audit`/`pqc-fix` en autonome loops |
+| **2. 55 skills** | `skills/` + `guidelines/core-skills.txt` (25 kern-skills) | Beproefde methodes met 100% negatieve grenzen (`Niet gebruiken bij:`), Auto-Goal, Codex native Pause/Play Goals, `superaudit`, `humanizer`, `seo`, `pqc-audit`/`pqc-fix` en autonome loops |
 | **3. Persistent geheugen + Obsidian Wiki** | `modules/memory/` (`infinite-agent-memory` + graph + admission filter) en `skills/wiki/` + `modules/memory/obsidian/SCHEMA.md` | Sessie-overstijgend geheugen met `PROJECT_INDEX.json` code-query, `[[wikilinks]]`, `ingest/query/lint` en een Obsidian-klare kennisbank (`~/wiki/`) |
 | **4. Hooks (4 kern + 4 optioneel)** | `hooks/` (incl. `worktree-care`) en `hooks/optional/` | Deterministische bewaking buiten het model om: secrets blokkeren, `VERIFIED:` afdwingen, schijf beschermen tegen volle werkbomen, plus optionele anti-slop, watermark-strip, render-audit en outbound-voice guards |
 | **5. poort + worktree-care** | `tools/poort/` (v0.4.2) en `tools/worktree-care/` | Quality gate per commit en push, pre-push CI-pariteit, commit-gebonden PR-bewijs en veilig opruimen van stille agent-werkbomen |
@@ -49,7 +49,7 @@ AI-coding agents falen voorspelbaar, en altijd op dezelfde vier manieren:
 git clone https://github.com/robinbril/claude-code-harness.git
 cd claude-code-harness
 
-# Standaard: alle 54 skills + CLAUDE.md + kern-hooks in ~/.claude
+# Standaard: alle 55 skills + CLAUDE.md + kern-hooks in ~/.claude
 bash install.sh
 
 # Aanbevolen licht profiel: 25 kern-skills (binnen contextbudget) + Obsidian wiki/memory
@@ -64,7 +64,7 @@ Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1`. Elk script ma
 | Vlag | Effect |
 |---|---|
 | `--core` | Installeert alleen de 25 dagelijkse kern-skills uit `guidelines/core-skills.txt` zodat frontmatter onder het contextbudget blijft |
-| `--all` | Installeert alle 54 skills (standaard) |
+| `--all` | Installeert alle 55 skills (standaard) |
 | `--with-memory` | Maakt `~/wiki/` aan met `SCHEMA.md` en `index.md` voor Obsidian + LLM-wiki; `modules/memory/install.sh` activeert de session-capture hooks |
 | `--with-soul` | Plaatst het optionele Staff Engineer operating contract (`guidelines/SOUL.md`) |
 | `--with-optional-hooks` | Plaatst de 4 extra guards uit `hooks/optional/` (`anti-slop-guard`, `watermark-strip`, `stop-render-audit`, `outbound-voice`) |
@@ -214,11 +214,18 @@ Elke skill activeert automatisch op zijn onderwerp, of roep hem aan met `/naam` 
 |---|---|
 | `humanizer` | Nederlandse tekst die minder naar AI klinkt, gemeten tegen echte menselijke tekst en je eigen lokale corpus |
 
+### SEO en vindbaarheid
+
+| Skill | Waarvoor |
+|---|---|
+| `seo` | Evidence-based SEO, local SEO en AI-search (AEO/GEO) met deterministische HTTP-quickcheck (`scripts/seo_quickcheck.py`), dag-1 lanceerplaybook, concurrent-analyse en eerlijke AI-citatietracking |
+
 ## Commando's
 
 | Commando | Wat |
 |---|---|
 | `/rea <doel>` | Reverse engineering met bewijsdossier en reconstructie-blauwdruk |
+| `/seo <url of vraag>` | Evidence-based SEO-, local-SEO- of AEO/GEO-audit en actieplan met live HTTP-check |
 | `/readme` | README en repo-omschrijving bouwen of herontwerpen, inclusief visuals |
 | `/goal <uitkomst>` | Autonoom naar een uitkomst; `ga door` hervat een lopende run |
 | `/supergoal` | Zwaarste variant: gefaseerd plan, onafhankelijke evaluator per fase |
@@ -308,7 +315,7 @@ De suite combineert twee lagen voor kennis die over sessies heen meegroeit:
 
 ## Harness-optimalisatietools
 
-Vier losse, zero-dependency Node 22 tools onder `tools/` om je harness meetbaar licht, schoon, gesynchroniseerd en bewijsbaar te houden (plus 100% negatieve-grensdekking op alle 54 skill-frontmatters, afgedwongen in CI):
+Vier losse, zero-dependency Node 22 tools onder `tools/` om je harness meetbaar licht, schoon, gesynchroniseerd en bewijsbaar te houden (plus 100% negatieve-grensdekking op alle 55 skill-frontmatters, afgedwongen in CI):
 
 | Tool | Doel | Startpunt |
 |---|---|---|
@@ -333,7 +340,7 @@ Vanaf v2.0.0 bundelt `claude-code-harness` alle losse harness-projecten in een e
 
 Overnemen, onderhouden, herstructureren en opschonen per onderwerp: [`docs/ONDERHOUD.md`](docs/ONDERHOUD.md).
 
-Elke PR en push naar `main` draait CI: skill-namen, frontmatter en 100% negatieve-grensdekking op alle 54 skills, `guidelines/{CLAUDE,AGENTS,SOUL}.md` <= 6 KB, dekking van elke skill in deze README en `docs/ONDERHOUD.md`, versie- en hook-consistentie, persoonlijke-pad- en IP-lekscan over de hele repo inclusief `modules/memory/`, syntax van alle shell/Python/Node-scripts, README-visuals reproduceerbaar uit `assets/visuals.json`, gedragstests (`tests/` incl. `worktree-care`), de volledige `tools/poort`-testsuite, de volledige `modules/memory`-testsuite, de `repo-hygiene` e2e-suite en de `superaudit`-tests.
+Elke PR en push naar `main` draait CI: skill-namen, frontmatter en 100% negatieve-grensdekking op alle 55 skills, `guidelines/{CLAUDE,AGENTS,SOUL}.md` <= 6 KB, dekking van elke skill in deze README en `docs/ONDERHOUD.md`, versie- en hook-consistentie, persoonlijke-pad- en IP-lekscan over de hele repo inclusief `modules/memory/`, syntax van alle shell/Python/Node-scripts, README-visuals reproduceerbaar uit `assets/visuals.json`, gedragstests (`tests/` incl. `worktree-care`), de volledige `tools/poort`-testsuite, de volledige `modules/memory`-testsuite, de `repo-hygiene` e2e-suite, de `superaudit`-tests en de `seo`-quickcheck-tests.
 
 ## Statusline (optioneel)
 
@@ -361,6 +368,7 @@ Context-gebruik, actieve tools, agents en voortgang in je statusbalk: [claude-hu
 | `humanizer` | eigen skill; ideeën uit onder meer [quiron](https://github.com/ilien-dev/quiron), [humanizer-stack](https://github.com/JensHeitmann/humanizer-stack) en [no-ai-slop](https://github.com/petergyang/no-ai-slop), zonder overgenomen code of tekst (zie `references/bronnen.md`) | MIT |
 | `rea` | eigen skill rond [morluto/rea](https://github.com/morluto/rea) 6.4.0, met de upstream-instructies in `references/upstream/` | MIT |
 | `readme` | eigen skill; de verhaallijn (probleem, bewijs dat het werkt, trade-off) volgt [andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) | MIT |
+| `seo` | eigen skill; alleen de Python-standaardbibliotheek, gebaseerd op officiele Google/Bing-documentatie en open-source SEO-workflows | MIT |
 | `tools/poort/` | Reforge Recruitment | Niet MIT: `UNLICENSED`, alle rechten voorbehouden; inzien mag, hergebruik alleen met toestemming |
 
 Overgenomen skills hebben hun licentie in hun eigen map.
