@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Dev Harness v2.0.0 - Multi-harness installer (macOS / Linux)
+# Dev Harness v2.1.0 - Multi-harness installer (macOS / Linux)
 # Ondersteunt Claude Code (standaard), Codex (--codex), Antigravity (--antigravity),
 # kern-profiel (--core: 25 skills binnen contextbudget), persistent memory + Obsidian wiki (--with-memory),
 # optionele staff-engineer SOUL (--with-soul) en optionele hooks (--with-optional-hooks).
 # Maakt altijd een timestamped back-up voor iets wordt vervangen.
 #
 # Voorbeelden:
-#   bash install.sh                                  # alle 54 skills + CLAUDE.md + kern-hooks
+#   bash install.sh                                  # alle 55 skills + CLAUDE.md + kern-hooks
 #   bash install.sh --core --with-memory             # 25 kern-skills + Obsidian/memory-module
 #   bash install.sh --core --codex --antigravity     # sync over alle 3 harnassen
 set -euo pipefail

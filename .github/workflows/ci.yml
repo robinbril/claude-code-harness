@@ -23,6 +23,7 @@ jobs:
           sh -n install.sh
           sh -n skills/rea/scripts/run-rea.sh
           python3 -m py_compile skills/readme/scripts/make_svgs.py
+          python3 -m py_compile skills/seo/scripts/seo_quickcheck.py
           node --check skills/readme/scripts/render_readme.mjs
           for f in hooks/*.js hooks/optional/*.js skills/render-proof/scripts/shoot.js skills/projectstructuur/tools/*.js tools/poort/poort.mjs tools/worktree-care/*.mjs tools/worktree-care/lib/*.mjs tools/harness-guard/*.mjs tools/ablation/*.mjs tools/ui-render-guard/*.mjs tools/multi-harness-sync/*.mjs .github/scripts/*.mjs; do
             node --check "$f"
@@ -49,3 +50,5 @@ jobs:
           bwrap --unshare-all --ro-bind / / true
       - name: superaudit-tests
         run: python3 -B skills/superaudit/scripts/test_superaudit.py
+      - name: seo-quickcheck-tests
+        run: python3 -B -m unittest discover -s skills/seo/tests -v

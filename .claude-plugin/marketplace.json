@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "dev-harness",
-      "description": "54 skills, persistent memory + Obsidian wiki, poort quality gate, worktree-care, harness optimization tools, plus 4 core hooks (+4 optional).",
-      "version": "2.0.0",
+      "description": "55 skills, persistent memory + Obsidian wiki, poort quality gate, worktree-care, harness optimization tools, plus 4 core hooks (+4 optional).",
+      "version": "2.1.0",
       "source": "./"
     }
   ]
