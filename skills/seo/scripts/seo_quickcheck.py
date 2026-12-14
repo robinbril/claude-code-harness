@@ -22,6 +22,7 @@ from typing import Any
 
 USER_AGENT = "SEOQuickcheck/1.0 (+raw-http-audit)"
 MAX_BODY_BYTES = 2_000_000
+MAX_SITEMAP_CHILDREN = 10
 SEARCH_BOTS = ("*", "googlebot", "bingbot", "oai-searchbot", "perplexitybot", "claude-searchbot")
 TRAINING_BOTS = ("gptbot", "claudebot", "google-extended")
 DEPRECATED_SCHEMA = {"FAQPage", "HowTo"}
@@ -101,6 +102,24 @@ def trace_url(url: str, timeout: float, allow_private: bool, max_hops: int = 5) 
             return {"hops": hops, "final": res, "error": res["error"]}
         cur = urllib.parse.urljoin(cur, loc)
     return {"hops": hops, "final": None, "error": f"exceeded max redirect hops ({max_hops})"}
+
+
+def origin_key(url: str) -> str:
+    """Scheme + host + non-default port, lowercased. Path and query are ignored.
+
+    "Split host" is about which origin serves the page, so `https://x.com` and
+    `https://x.com/` (a 308 Location without trailing slash) are the same origin.
+    """
+    parsed = urllib.parse.urlsplit(url)
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    try:
+        port = parsed.port
+    except ValueError:
+        port = None
+    default = {"http": 80, "https": 443}.get(scheme)
+    suffix = f":{port}" if port and port != default else ""
+    return f"{scheme}://{host}{suffix}"
 
 
 def check_host_variants(target_url: str, timeout: float, allow_private: bool) -> dict[str, Any]:
@@ -258,6 +277,29 @@ def parse_robots(text: str) -> dict[str, Any]:
     return {"sitemaps": sitemaps, "blocked_search_bots": blocked_search, "blocked_training_bots": blocked_training}
 
 
+def _sitemap_children(root: ET.Element) -> list[str]:
+    out = []
+    for sm in root:
+        if sm.tag.split("}")[-1].lower() != "sitemap":
+            continue
+        for el in sm:
+            if el.tag.split("}")[-1].lower() == "loc" and el.text and el.text.strip():
+                out.append(el.text.strip())
+    return out
+
+
+def _urlset_entries(root: ET.Element) -> tuple[list[str], list[str]]:
+    locs: list[str] = []
+    lastmods: list[str] = []
+    for el in root.iter():
+        name = el.tag.split("}")[-1].lower()
+        if name == "loc" and el.text:
+            locs.append(el.text.strip())
+        elif name == "lastmod" and el.text:
+            lastmods.append(el.text.strip())
+    return locs, lastmods
+
+
 def audit_sitemap(candidates: list[str], origin: str, timeout: float, allow_private: bool) -> dict[str, Any]:
     urls_to_try = candidates or [f"{origin}/sitemap_index.xml", f"{origin}/sitemap-index.xml", f"{origin}/sitemap.xml"]
     for sm_url in urls_to_try[:3]:
@@ -270,17 +312,47 @@ def audit_sitemap(candidates: list[str], origin: str, timeout: float, allow_priv
         except ET.ParseError as exc:
             return {"url": sm_url, "status": "invalid_xml", "error": str(exc)}
         tag = root.tag.split("}")[-1].lower()
-        locs = [el.text.strip() for el in root.iter() if el.tag.split("}")[-1].lower() == "loc" and el.text]
-        lastmods = [el.text.strip() for el in root.iter() if el.tag.split("}")[-1].lower() == "lastmod" and el.text]
-        uniform_lastmod = len(lastmods) >= 5 and len(set(lastmods)) == 1
-        return {
-            "url": final["url"],
-            "status": "ok",
-            "kind": tag,
+        result: dict[str, Any] = {"url": final["url"], "status": "ok", "kind": tag}
+        if tag == "sitemapindex":
+            children = _sitemap_children(root)
+            locs: list[str] = []
+            lastmods: list[str] = []
+            fetched = 0
+            failed: list[str] = []
+            for child_url in children[:MAX_SITEMAP_CHILDREN]:
+                ctr = trace_url(child_url, timeout, allow_private, max_hops=3)
+                cfinal = ctr["final"]
+                if not cfinal or cfinal["status"] != 200 or not cfinal["body"]:
+                    failed.append(child_url)
+                    continue
+                try:
+                    croot = ET.fromstring(cfinal["body"])
+                except ET.ParseError:
+                    failed.append(child_url)
+                    continue
+                if croot.tag.split("}")[-1].lower() != "urlset":
+                    failed.append(child_url)  # nested indexes are not followed
+                    continue
+                fetched += 1
+                c_locs, c_lastmods = _urlset_entries(croot)
+                locs.extend(c_locs)
+                lastmods.extend(c_lastmods)
+            result.update({
+                "child_sitemaps": len(children),
+                "children_fetched": fetched,
+                "children_failed": failed,
+                "children_skipped_over_cap": max(0, len(children) - MAX_SITEMAP_CHILDREN),
+            })
+            if children and fetched == 0:
+                result["status"] = "index_children_unreachable"
+        else:
+            locs, lastmods = _urlset_entries(root)
+        result.update({
             "entry_count": len(locs),
             "lastmod_count": len(lastmods),
-            "uniform_lastmod_smell": uniform_lastmod,
-        }
+            "uniform_lastmod_smell": len(lastmods) >= 5 and len(set(lastmods)) == 1,
+        })
+        return result
     return {"url": urls_to_try[0], "status": "missing", "entry_count": 0}
 
 
@@ -297,7 +369,7 @@ def build_findings(report: dict[str, Any]) -> list[dict[str, str]]:
     if page["status"] != 200:
         out.append({"severity": "critical", "stage": "crawl", "code": "non_200", "message": f"HTTP {page['status']}"})
     if hosts.get("status") == "checked":
-        ok_finals = {v["final_url"] for v in hosts["variants"] if v["final_status"] == 200}
+        ok_finals = {origin_key(v["final_url"]) for v in hosts["variants"] if v["final_status"] == 200 and v["final_url"]}
         if len(ok_finals) > 1:
             out.append({"severity": "high", "stage": "crawl", "code": "split_canonical_host", "message": f"Multiple hosts serve 200: {sorted(ok_finals)}"})
         chains = [v["start"] for v in hosts["variants"] if v["hops"] > 1]
@@ -399,6 +471,12 @@ def run_check(url: str, check_hosts: bool, timeout: float, allow_private: bool) 
     return report
 
 
+def _sitemap_note(sm: dict[str, Any]) -> str:
+    if sm.get("kind") != "sitemapindex":
+        return ""
+    return f", from {sm.get('children_fetched', 0)}/{sm.get('child_sitemaps', 0)} child sitemaps"
+
+
 def format_human(rep: dict[str, Any]) -> str:
     p = rep["page"]
     lines = [
@@ -415,7 +493,7 @@ def format_human(rep: dict[str, Any]) -> str:
             f"Meta desc ({len(desc) if p['descriptions'] else 0}): {desc[:120]}",
             f"Canonical: {p['canonicals'] or '(missing)'} | H1s: {len(p['h1s'])} | Lang: {p['html_lang']}",
             f"JSON-LD types: {', '.join(p['jsonld_types']) or '(none in raw HTML)'} | Links (int/ext): {p['internal_links']}/{p['external_links']} | Imgs missing alt: {p['img_missing_alt']}/{p['img_total']}",
-            f"Robots: {rep['robots'].get('status')} | Blocked search bots: {rep['robots'].get('blocked_search_bots') or 'none'} | Sitemap: {rep['sitemap'].get('status')} ({rep['sitemap'].get('entry_count', 0)} entries)",
+            f"Robots: {rep['robots'].get('status')} | Blocked search bots: {rep['robots'].get('blocked_search_bots') or 'none'} | Sitemap: {rep['sitemap'].get('status')} ({rep['sitemap'].get('entry_count', 0)} entries{_sitemap_note(rep['sitemap'])})",
         ])
     lines.append(f"Findings ({len(rep['findings'])}):")
     for f in rep["findings"]:
