@@ -98,6 +98,14 @@ class FixtureHandler(http.server.BaseHTTPRequestHandler):
         if self.path.startswith("/many-"):
             self._send(200, "application/xml", sitemap_urlset(base, "m", 2, varied_lastmod=True))
             return
+        if self.path == "/index-private-child.xml":
+            port = self.server.server_port
+            self._send(200, "application/xml", SITEMAP_INDEX.format(children=f"  <sitemap><loc>http://localhost:{port}/child-30.xml</loc></sitemap>"))
+            return
+        if self.path == "/index-partial.xml":
+            kids = f"  <sitemap><loc>{base}/child-30.xml</loc></sitemap>\n  <sitemap><loc>{base}/gone.xml</loc></sitemap>"
+            self._send(200, "application/xml", SITEMAP_INDEX.format(children=kids))
+            return
         if self.path == "/index-dead.xml":
             self._send(200, "application/xml", SITEMAP_INDEX.format(children=f"  <sitemap><loc>{base}/gone.xml</loc></sitemap>"))
             return
@@ -175,11 +183,11 @@ class SeoQuickcheckTests(unittest.TestCase):
         self.assertIn("redirect_chain", codes)
 
     @staticmethod
-    def _fake_report(variants):
+    def _fake_report(variants, sitemap=None):
         return {
             "page": {"error": None, "status": 200, "final_url": "https://example.com/", "headers": {}, "robots_meta": [], "canonicals": ["https://example.com/"], "titles": ["Example"], "descriptions": ["Desc"], "h1s": ["H1"], "jsonld_invalid": 0, "jsonld_types": []},
             "robots": {"status": "ok", "blocked_search_bots": []},
-            "sitemap": {"status": "ok", "uniform_lastmod_smell": False},
+            "sitemap": sitemap or {"status": "ok", "uniform_lastmod_smell": False},
             "host_variants": {"status": "checked", "variants": variants},
         }
 
@@ -228,14 +236,46 @@ class SeoQuickcheckTests(unittest.TestCase):
         self.assertEqual(len([h for h in self.server.hits if h.startswith("/many-")]), seo_quickcheck.MAX_SITEMAP_CHILDREN)
 
     def test_sitemap_index_children_obey_private_host_guard(self):
-        sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-one.xml"], self.base, 3.0, False)
-        # The index itself is on a private host, so nothing is fetched at all.
-        self.assertEqual(sm["status"], "missing")
+        # Only "localhost" counts as private, so the index on 127.0.0.1 is fetched
+        # and its child on localhost must be refused by the guard.
+        self.server.hits.clear()
+        original = seo_quickcheck.is_private_host
+        seo_quickcheck.is_private_host = lambda host: host == "localhost"
+        try:
+            sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-private-child.xml"], self.base, 3.0, False)
+        finally:
+            seo_quickcheck.is_private_host = original
+        self.assertIn("/index-private-child.xml", self.server.hits)
+        self.assertNotIn("/child-30.xml", self.server.hits)
+        self.assertEqual(len(sm["children_failed"]), 1)
+        self.assertTrue(sm["children_failed"][0].startswith("http://localhost:"))
+        self.assertEqual(sm["children_fetched"], 0)
+        self.assertEqual(sm["status"], "index_children_unreachable")
 
     def test_sitemap_index_with_unreachable_children_is_flagged(self):
         sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-dead.xml"], self.base, 3.0, True)
-        self.assertNotEqual(sm["status"], "ok")
+        self.assertEqual(sm["status"], "index_children_unreachable")
         self.assertEqual(sm["entry_count"], 0)
+        codes = {f["code"] for f in seo_quickcheck.build_findings(self._fake_report([], sitemap=sm))}
+        self.assertIn("sitemap_issue", codes)
+
+    def test_sitemap_index_partial_failure_is_reported(self):
+        sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-partial.xml"], self.base, 3.0, True)
+        self.assertEqual(sm["status"], "ok")
+        self.assertEqual(sm["entry_count"], 30)
+        self.assertEqual(len(sm["children_failed"]), 1)
+        codes = {f["code"] for f in seo_quickcheck.build_findings(self._fake_report([], sitemap=sm))}
+        self.assertIn("sitemap_partial", codes)
+
+    def test_sitemap_index_over_cap_is_reported(self):
+        sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-many.xml"], self.base, 3.0, True)
+        codes = {f["code"] for f in seo_quickcheck.build_findings(self._fake_report([], sitemap=sm))}
+        self.assertIn("sitemap_partial", codes)
+
+    def test_complete_sitemap_index_has_no_partial_finding(self):
+        sm = seo_quickcheck.audit_sitemap([f"{self.base}/index-one.xml"], self.base, 3.0, True)
+        codes = {f["code"] for f in seo_quickcheck.build_findings(self._fake_report([], sitemap=sm))}
+        self.assertNotIn("sitemap_partial", codes)
 
 
 if __name__ == "__main__":

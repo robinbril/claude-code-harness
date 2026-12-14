@@ -388,8 +388,13 @@ def build_findings(report: dict[str, Any]) -> list[dict[str, str]]:
         out.append({"severity": "medium", "stage": "index", "code": "canonical_mismatch", "message": f"Canonical {page['canonicals'][0]} != final {page['final_url']}"})
     if sm.get("status") != "ok":
         out.append({"severity": "medium", "stage": "index", "code": "sitemap_issue", "message": f"Sitemap status: {sm.get('status')}"})
-    elif sm.get("uniform_lastmod_smell"):
-        out.append({"severity": "low", "stage": "index", "code": "uniform_lastmod", "message": "All sitemap URLs share one identical lastmod timestamp"})
+    else:
+        failed = sm.get("children_failed") or []
+        skipped = sm.get("children_skipped_over_cap") or 0
+        if failed or skipped:
+            out.append({"severity": "low", "stage": "index", "code": "sitemap_partial", "message": f"Sitemap index only partly read ({len(failed)} child sitemap(s) failed, {skipped} skipped over the {MAX_SITEMAP_CHILDREN}-child cap); URL count and lastmod cover a subset"})
+        if sm.get("uniform_lastmod_smell"):
+            out.append({"severity": "low", "stage": "index", "code": "uniform_lastmod", "message": "All sitemap URLs share one identical lastmod timestamp"})
     if not page["titles"]:
         out.append({"severity": "high", "stage": "rank", "code": "title_missing", "message": "Missing <title> in raw HTML"})
     elif len(page["titles"][0]) > 65:
