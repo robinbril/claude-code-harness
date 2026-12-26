@@ -27,6 +27,14 @@
  * a cron that starts a fresh session every run; measured in production, one
  * page hit 1110 injections in 14 days with zero use before this cap existed.
  *
+ * AGENT_MEMORY_MAX_PAGES: pages per prompt at most (default 2).
+ * AGENT_MEMORY_MIN_SCORE: lowest score that injects (default 0.30). Raise it for
+ * a large wiki, where everyday words match some page by chance.
+ *
+ * AGENT_MEMORY_RECALL_BUDGET_MS: time budget (default 2000). Reading a large
+ * wiki for the first time can take longer: every call indexes what fits and the
+ * next call continues. Run once with a large budget to build it in one go.
+ *
  * Hard rule: always exit 0. exit 2 would block the prompt. No output is valid.
  */
 'use strict';
@@ -35,8 +43,9 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const DEADLINE = Date.now() + 2000;
-setTimeout(() => process.exit(0), 2500).unref();
+const BUDGET_MS = Number(process.env.AGENT_MEMORY_RECALL_BUDGET_MS) || 2000;
+const DEADLINE = Date.now() + BUDGET_MS;
+setTimeout(() => process.exit(0), BUDGET_MS + 500).unref();
 
 const memDir = process.env.AGENT_MEMORY_DIR || path.join(os.homedir(), 'agent-memory');
 const cachePath = path.join(memDir, '_recall-index.json');
@@ -47,9 +56,9 @@ const PAGE_DIRS = ['entities', 'concepts', 'summaries']; // sources/ excluded: r
 const FIELD = { title: 5, head: 3, keyfact: 2, body: 1 };
 const BM25_K1 = 1.2, BM25_B = 0.75;
 const TTL_MS = 5 * 60 * 1000;
-const SCORE_MIN = 0.30;
+const SCORE_MIN = Number(process.env.AGENT_MEMORY_MIN_SCORE) || 0.30;
 const PHRASE_BONUS = 1.5;
-const MAX_PAGES = 2, SECOND_RATIO = 0.75;
+const MAX_PAGES = Number(process.env.AGENT_MEMORY_MAX_PAGES) || 2, SECOND_RATIO = 0.75;
 const CHAR_CAP = 2800, EXTRACT_CAP = 1400, TF_CAP = 300;
 const REINJECT_AFTER = 30, STATE_TTL_DAYS = 7;
 const MIN_PROMPT_CHARS = 15, MIN_TOKENS = 2;
@@ -219,24 +228,33 @@ function scanFiles() {
   return files;
 }
 
-function buildIndex(files) {
+// Only pages that were really read end up in `files`, so an index that ran out
+// of time is seen as changed and the next call reads the rest.
+function buildIndex(files, cached) {
+  const known = new Map((cached ? cached.docs : []).map(d => [d.path, d]));
   const docs = [];
+  const indexed = {};
   const df = Object.create(null);
   let totalLen = 0;
   for (const rel of Object.keys(files)) {
-    if (Date.now() > DEADLINE) break;
-    let doc;
-    try { doc = parsePage(path.join(memDir, rel), rel); } catch (_) { continue; }
+    let doc = known.get(rel);
+    const old = doc && cached.files[rel];
+    if (!old || old[0] !== files[rel][0] || old[1] !== files[rel][1]) {
+      if (Date.now() > DEADLINE) continue;
+      try { doc = parsePage(path.join(memDir, rel), rel); } catch (_) { indexed[rel] = files[rel]; continue; }
+    }
+    indexed[rel] = files[rel];
     docs.push(doc);
     totalLen += doc.len;
     for (const tok of Object.keys(doc.tf)) df[tok] = (df[tok] || 0) + 1;
   }
+  const complete = Object.keys(indexed).length === Object.keys(files).length;
   return {
-    v: 1,
-    builtAt: Date.now(),
+    v: 3,
+    builtAt: complete ? Date.now() : 0,
     nDocs: docs.length,
     avgLen: docs.length ? totalLen / docs.length : 1,
-    files,
+    files: indexed,
     df,
     docs
   };
@@ -254,17 +272,18 @@ function sameFiles(a, b) {
 function loadIndex() {
   let cached = null;
   try { cached = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (_) {}
+  if (cached && cached.v !== 3) cached = null;
 
-  if (cached && cached.v === 1 && Date.now() - cached.builtAt < TTL_MS) return cached;
+  if (cached && Date.now() - cached.builtAt < TTL_MS) return cached;
   if (Date.now() > DEADLINE) return cached; // no time to re-scan; use stale if present
 
   const files = scanFiles();
-  if (cached && cached.v === 1 && sameFiles(cached.files, files)) {
+  if (cached && sameFiles(cached.files, files)) {
     cached.builtAt = Date.now();
     writeAtomic(cachePath, JSON.stringify(cached));
     return cached;
   }
-  const fresh = buildIndex(files);
+  const fresh = buildIndex(files, cached);
   writeAtomic(cachePath, JSON.stringify(fresh));
   return fresh;
 }
