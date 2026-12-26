@@ -363,3 +363,29 @@ describe('distill.ps1: building blocks in isolation (deterministic, no agent cal
   });
 
 });
+
+// ---------------------------------------------------------------------------
+
+describe('distill.sh: queue processing end to end', { skip: process.platform === 'win32' }, () => {
+  const sh = (memDir, args, env) => run('bash', [DISTILL_SH, ...args], {
+    env: { AGENT_MEMORY_DIR: memDir, DISTILL_AGENT_CMD: 'cat >/dev/null', AGENT_MEMORY_PII_ROUTE: '', ...env }
+  });
+  const queue = p => fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+
+  it('unusable entries at the head do not block the rest of the queue', () => {
+    const { memDir, queuePath, transcriptPaths } = makeDistillFixture(freshTmp('sh-head'), 5);
+    fs.rmSync(transcriptPaths[0]);
+    fs.writeFileSync(transcriptPaths[1], '{}\n');
+    assert.equal(sh(memDir, ['2']).code, 0);
+    const q = queue(queuePath);
+    assert.deepEqual(q.map(e => e.done), [true, true, true, true, false]);
+    assert.deepEqual(q.map(e => e.skipped), ['transcript missing', 'no user content', undefined, undefined, undefined]);
+  });
+
+  it('stops at DISTILL_DAILY_MAX sessions per 24 hours', () => {
+    const { memDir, queuePath } = makeDistillFixture(freshTmp('sh-cap'), 5);
+    for (let i = 0; i < 3; i++) sh(memDir, ['2'], { DISTILL_DAILY_MAX: '3' });
+    assert.equal(queue(queuePath).filter(e => e.done).length, 3);
+    assert.match(fs.readFileSync(path.join(memDir, '_logs', 'distill.log'), 'utf8'), /daily maximum/);
+  });
+});

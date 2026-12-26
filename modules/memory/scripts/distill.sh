@@ -9,6 +9,7 @@
 # Configuration via environment:
 #   AGENT_MEMORY_DIR   memory location (default ~/agent-memory)
 #   DISTILL_AGENT_CMD  headless agent command (default: claude -p with safe flags)
+#   DISTILL_DAILY_MAX  sessions folded per 24 hours at most (default: 60, 0 = no limit)
 #   AGENT_MEMORY_PII_ROUTE  1/true: run scripts/rag/pii_route.py first so only a
 #                    pseudonymized batch reaches the cloud agent; high-PII sessions
 #                    distill locally via ollama_distill.py. Off (default): the raw
@@ -29,16 +30,31 @@ LOG_DIR="$MEM_DIR/_logs"
 LOG="$LOG_DIR/distill.log"
 
 mkdir -p "$LOG_DIR"
-log() { echo "$(date -Iseconds) $*" >> "$LOG"; }
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >> "$LOG"; }
 
 [ -f "$QUEUE" ] || { log "no queue, nothing to do"; exit 0; }
+
+DISTILL_DAILY_MAX="${DISTILL_DAILY_MAX:-60}"
+export AGENT_MEMORY_RECALL=0 # the headless run must not get wiki pages injected into its own prompt
+if [ "$DISTILL_DAILY_MAX" -gt 0 ]; then
+  used=$(node -e '
+    const since = Date.now() - 864e5;
+    const log = require("fs").readFileSync(process.argv[1], "utf8").split("\n");
+    console.log(log.reduce((n, l) => {
+      const m = /^(\S+) done: (\d+) session/.exec(l);
+      return m && Date.parse(m[1]) > since ? n + Number(m[2]) : n;
+    }, 0));' "$LOG" 2>/dev/null || echo 0)
+  left=$((DISTILL_DAILY_MAX - used))
+  if [ "$left" -le 0 ]; then log "daily maximum of $DISTILL_DAILY_MAX sessions reached, stop"; exit 0; fi
+  [ "$left" -lt "$BATCH_SIZE" ] && BATCH_SIZE="$left"
+fi
 
 # lock: the batch file doubles as a mutex (2h staleness window)
 if [ -f "$BATCH_FILE" ]; then
   if [ -n "$(find "$BATCH_FILE" -mmin -120 2>/dev/null)" ]; then
     log "run already in progress (lock), stop"; exit 0
   fi
-  log "stale lock found, removed"; rm -f "$BATCH_FILE"
+  log "stale batch archived"; mkdir -p "$MEM_DIR/_distill-archive"; mv "$BATCH_FILE" "$MEM_DIR/_distill-archive/stale-$(date +%Y%m%d-%H%M%S)-$$.md"
 fi
 
 # select pending entries and build the batch digest (node does the JSONL work)
@@ -49,6 +65,7 @@ const [queue, digester, batchFile, batchSize] = process.argv.slice(2);
 const lines = fs.readFileSync(queue, 'utf8').split('\n').filter(Boolean);
 const entries = lines.map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
 const pending = entries.filter(e => !e.done);
+const skipped = new Map(); // unusable entries leave the queue, or they block its head forever
 // byte cap besides the session cap: a batch beyond ~250KB (~62k tokens) would
 // overflow the headless run's context; the remainder stays pending.
 const MAX_BATCH_BYTES = 120 * 1024;
@@ -56,19 +73,32 @@ const parts = [];
 const processed = [];
 let total = 0;
 for (const e of pending) {
-  if (total >= MAX_BATCH_BYTES || processed.length >= Number(batchSize)) break;
+  if (processed.length >= Number(batchSize) || total >= MAX_BATCH_BYTES) break;
   const tp = e.transcriptPath || '';
-  if (!tp || !fs.existsSync(tp)) continue;
   const r = cp.spawnSync('node', [digester, tp], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const digest = (r.stdout || '').trim();
-  if (!digest) continue;
+  if (!digest) {
+    if (r.status === 0) skipped.set(e.sessionId, r.stderr === 'MISSING' ? 'transcript missing' : 'no user content');
+    continue;
+  }
   parts.push(`# === SESSION slug=${e.sessionId} date=${e.ts} cwd=${e.cwd} topic=${e.topic || ''} ===\n${digest}\n`);
   total += digest.length;
   processed.push(e.sessionId);
 }
+if (skipped.size) {
+  // re-read: a capture hook may have appended while the digests were made
+  const out = fs.readFileSync(queue, 'utf8').split('\n').filter(Boolean).map(l => {
+    let o;
+    try { o = JSON.parse(l); } catch (_) { return l; }
+    if (o.done || !skipped.has(o.sessionId)) return l;
+    return JSON.stringify({ ...o, done: true, skipped: skipped.get(o.sessionId) });
+  });
+  fs.writeFileSync(queue + '.tmp', out.join('\n') + '\n');
+  fs.renameSync(queue + '.tmp', queue);
+}
 if (!processed.length) { console.error('NO_USABLE'); process.exit(3); }
 fs.writeFileSync(batchFile, parts.join('\n'));
-fs.writeFileSync(batchFile + '.ids', processed.join('\n'));
+fs.writeFileSync(batchFile + '.ids', processed.join('\n') + '\n');
 console.error(`PREPARED ${processed.length}`);
 EOF
 rc=$?
@@ -127,6 +157,9 @@ fs.writeFileSync(queue, out.join('\n') + '\n');
 EOF
 
 n=$(wc -l < "$BATCH_FILE.ids" | tr -d ' ')
-rm -f "$BATCH_FILE" "$BATCH_FILE.ids"
+mkdir -p "$MEM_DIR/_distill-archive"
+archive_prefix="$MEM_DIR/_distill-archive/$(date +%Y%m%d-%H%M%S)-$$"
+mv "$BATCH_FILE" "$archive_prefix.md"
+mv "$BATCH_FILE.ids" "$archive_prefix.ids"
 log "done: $n session(s) marked done"
 exit 0

@@ -159,4 +159,43 @@ describe('transcript-digest', () => {
     const { stdout } = run('node', [SCRIPT, file]);
     assert.ok(stdout.includes('/project/src/main.js'), 'file_path in tool marker');
   });
+
+  it('reads Antigravity transcripts and unwraps the user request', () => {
+    const file = path.join(tmpDir, 'agy.jsonl');
+    fs.writeFileSync(file, [
+      { source: 'USER_EXPLICIT', type: 'USER_INPUT', content: '<USER_REQUEST>\nMove the port to 8090.\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nlocal time\n</ADDITIONAL_METADATA>' },
+      { source: 'MODEL', type: 'PLANNER_RESPONSE', content: 'Port moved.', tool_calls: [{ name: 'run_command', args: { CommandLine: 'ls' } }] },
+      { source: 'MODEL', type: 'GENERIC', content: 'SECRET TOOL OUTPUT' },
+    ].map(o => JSON.stringify(o)).join('\n'));
+    const { stdout } = run('node', [SCRIPT, file]);
+    assert.match(stdout, /## User\nMove the port to 8090\./);
+    assert.match(stdout, /Port moved\./);
+    assert.match(stdout, /\[tool: run_command\]/);
+    assert.doesNotMatch(stdout, /SECRET TOOL OUTPUT|local time/);
+  });
+
+  it('gives no digest for an Antigravity subagent (no explicit user input)', () => {
+    const file = path.join(tmpDir, 'agy-sub.jsonl');
+    fs.writeFileSync(file, [
+      { source: 'SYSTEM', type: 'SYSTEM_MESSAGE', content: 'task for the subagent' },
+      { source: 'MODEL', type: 'PLANNER_RESPONSE', content: 'done' },
+    ].map(o => JSON.stringify(o)).join('\n'));
+    assert.equal(run('node', [SCRIPT, file]).stdout, '');
+  });
+
+  it('reads a transcript that was compressed in place (.zst)', { skip: !require('zlib').zstdCompressSync && 'needs Node 22.15' }, () => {
+    const file = path.join(tmpDir, 'rollout.jsonl');
+    const line = JSON.stringify({ type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Keep the compressed fact.' }] } });
+    fs.writeFileSync(file + '.zst', require('zlib').zstdCompressSync(Buffer.from(line + '\n')));
+    assert.match(run('node', [SCRIPT, file]).stdout, /Keep the compressed fact\./);
+  });
+
+  it('reports a damaged transcript as an error, not as missing', () => {
+    const dir = makeTmpDir('damaged');
+    require('fs').writeFileSync(require('path').join(dir, 'a.jsonl.zst'), 'not zstd');
+    const res = run('node', [SCRIPT, require('path').join(dir, 'a.jsonl')]);
+    assert.equal(res.code, 1);
+    assert.doesNotMatch(res.stderr || '', /MISSING/);
+    rmDir(dir);
+  });
 });
