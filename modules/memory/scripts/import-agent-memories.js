@@ -36,11 +36,12 @@ const SECRETS = [
   /\bxox[abpr]-[\w-]{10,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /(?<=bearer\s+)[A-Za-z0-9._~+/-]{20,}/gi,
-  /(?<=\b[a-z][a-z0-9+.-]*:\/\/[^\s:\/@"'`<>]*:)[^\s\/@"'`<>{}$]+(?=@)/gi,
-  // after a keyword: any quoted value, NAME=value, or a value with a digit or symbol; plain prose stays
-  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*(["'`]))(?![^\n]{0,7}\1)[^"'`\n<>{}$]{8,}(?=\1)/gi,
-  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)=)[^\s"'`<>{}$*]{8,}/gi,
-  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*["'`]?)(?=[^\s"'`]*[\d!@#%^&+])[^\s"'`<>{}$*]{8,}/gi,
+  // values are taken whole, up to the quote, space or last @; only pure placeholders ($VAR, ${VAR}, <token>) stay
+  /(?<=\b[a-z][a-z0-9+.-]*:\/\/[^\s:\/@"'`<>]*:)(?!\$\{?\w+\}?@|<)[^\s"'`<>]+(?=@)/gi,
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*(["'`]))(?!\$\{?\w+\}?\1|<[^>\n]*>\1)(?:(?!\1)[^\n]){8,}(?=\1)/gi,
+  // unquoted: NAME=value, or a value with a digit or symbol; plain prose stays
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)=)(?!\$\{?\w+\}?(?:\s|$)|["'`<])[^\s"'`]{8,}/gim,
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*)(?!\$\{?\w+\}?(?:\s|$)|["'`<])(?=[^\s"'`]*[\d!@#%^&+$])[^\s"'`]{8,}/gim,
   /(?<=(?:pincode|\bpin)["'`]?\s*[:=]\s*["'`]?)\d{4,}/gi,
 ];
 const mask = text => SECRETS.reduce((t, re) => t.replace(re, '[masked]'), text);
