@@ -48,10 +48,10 @@ describe('import-agent-memories', () => {
   it('masks credentials of any shape and leaves prose alone', () => {
     const f = fixture();
     f.put('.claude/projects/a/memory/creds.md', ['db postgres://app:hunter@db.local/x', 'password: "correct horse battery"',
-      'API_KEY=abcdefghij', 'wachtwoord: Zomer!lang', 'pincode: 4821', 'redis://u:pa$s/w@rd@host', `secret: "it's a $long one"`, 'token=abc$defg{hij}', 'password: "open1ended value', "api_key='multi9line", 'url https://u:${PASS}@host', 'token: verplicht bij elke aanroep', 'use $TOKEN or <token>'].join('\n'));
+      'API_KEY=abcdefghij', 'wachtwoord: Zomer!lang', 'pincode: 4821', 'redis://u:pa$s/w@rd@host', `secret: "it's a $long one"`, 'token=abc$defg{hij}', 'password: "open1ended value', "api_key='multi9line", 'password: "pw7x"', 'secret: "ab\\"cd2efgh"', 'secret: "abcdefgh\\"tail3"', 'url https://u:${PASS}@host', 'token: verplicht bij elke aanroep', 'use $TOKEN or <token>'].join('\n'));
     f.go();
     const p = f.read('mem-claude-creds');
-    for (const leak of ['hunter', 'correct horse', 'abcdefghij', 'Zomer!', '4821', 'w@rd', 'long one', 'hij}', 'open1ended', 'multi9line']) assert.ok(!p.includes(leak), leak);
+    for (const leak of ['hunter', 'correct horse', 'abcdefghij', 'Zomer!', '4821', 'w@rd', 'long one', 'hij}', 'open1ended', 'multi9line', 'pw7x', 'cd2efgh', 'tail3']) assert.ok(!p.includes(leak), leak);
     assert.match(p, /token: verplicht bij elke aanroep/);
     assert.match(p, /u:\$\{PASS\}@host/);
     assert.match(p, /use \$TOKEN or <token>/);

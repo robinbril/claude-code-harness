@@ -36,9 +36,9 @@ const SECRETS = [
   /\bxox[abpr]-[\w-]{10,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /(?<=bearer\s+)[A-Za-z0-9._~+/-]{20,}/gi,
-  // values are taken whole, up to the quote, space or last @; only pure placeholders ($VAR, ${VAR}, <token>) stay
+  // values are taken whole, up to the quote, end of line, space or last @; only pure placeholders ($VAR, ${VAR}, <token>) stay
   /(?<=\b[a-z][a-z0-9+.-]*:\/\/[^\s:\/@"'`<>]*:)(?!\$\{?\w+\}?@|<)[^\s"'`<>]+(?=@)/gi,
-  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*(["'`]))(?!\$\{?\w+\}?\1|<[^>\n]*>\1)(?:(?!\1)[^\r\n]){8,}(?=\1|\r?$)/gim,
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*(["'`]))(?!\$\{?\w+\}?\1|<[^>\n]*>\1)(?:\\[^\r\n]|(?!\1)[^\\\r\n]){4,}(?=\1|\\?\r?$)/gim,
   // unquoted: NAME=value, or a value with a digit or symbol; plain prose stays
   /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)=)(?!\$\{?\w+\}?(?:\s|$)|["'`<])[^\s"'`]{8,}/gim,
   /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*)(?!\$\{?\w+\}?(?:\s|$)|["'`<])(?=[^\s"'`]*[\d!@#%^&+$])[^\s"'`]{8,}/gim,
