@@ -2,6 +2,7 @@ _recall-index.json
 _recall-state/
 _capture-queue.jsonl
 _distill-batch.md*
+_distill-archive/
 _logs/
 .obsidian/
 

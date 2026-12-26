@@ -17,6 +17,7 @@
 #
 # Schedule with cron, e.g.:  30 7 * * *  /path/to/repo/scripts/distill.sh
 set -u
+umask 077 # batches hold raw session text
 
 BATCH_SIZE="${1:-15}"
 MEM_DIR="${AGENT_MEMORY_DIR:-$HOME/agent-memory}"
@@ -54,7 +55,10 @@ if [ -f "$BATCH_FILE" ]; then
   if [ -n "$(find "$BATCH_FILE" -mmin -120 2>/dev/null)" ]; then
     log "run already in progress (lock), stop"; exit 0
   fi
-  log "stale batch archived"; mkdir -p "$MEM_DIR/_distill-archive"; mv "$BATCH_FILE" "$MEM_DIR/_distill-archive/stale-$(date +%Y%m%d-%H%M%S)-$$.md"
+  case "${AGENT_MEMORY_PII_ROUTE:-}" in
+    1|true|TRUE|yes|on) log "stale batch removed"; rm -f "$BATCH_FILE" ;; # raw text must not stay where the agent can read it
+    *) log "stale batch archived"; mkdir -p "$MEM_DIR/_distill-archive"; mv "$BATCH_FILE" "$MEM_DIR/_distill-archive/stale-$(date +%Y%m%d-%H%M%S)-$$.md" ;;
+  esac
 fi
 
 # select pending entries and build the batch digest (node does the JSONL work)
@@ -112,10 +116,10 @@ case "${AGENT_MEMORY_PII_ROUTE:-}" in
   1|true|TRUE|yes|on)
     PYBIN="$(command -v python3 || command -v python || true)"
     if [ -z "$PYBIN" ]; then
-      log "PII route requested but no python found, entries stay pending"; exit 1
+      log "PII route requested but no python found, entries stay pending"; rm -f "$BATCH_FILE"; exit 1
     fi
     if ! "$PYBIN" "$SCRIPT_DIR/rag/pii_route.py" "$BATCH_FILE" >> "$LOG" 2>&1; then
-      log "pii_route failed, entries stay pending"; exit 1
+      log "pii_route failed, entries stay pending"; rm -f "$BATCH_FILE"; exit 1
     fi
     REMOTE_BATCH="$MEM_DIR/_distill-batch-remote.md"
     LOCAL_BATCH="$MEM_DIR/_distill-batch-local.md"

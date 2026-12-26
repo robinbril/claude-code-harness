@@ -36,7 +36,12 @@ const SECRETS = [
   /\bxox[abpr]-[\w-]{10,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /(?<=bearer\s+)[A-Za-z0-9._~+/-]{20,}/gi,
-  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key|pincode)["'`]?\s*[:=]\s*["'`]?)(?=[^\s"'`]*\d)[^\s"'`<>{}$*]{8,}/gi,
+  /(?<=\b[a-z][a-z0-9+.-]*:\/\/[^\s:\/@"'`<>]*:)[^\s\/@"'`<>{}$]+(?=@)/gi,
+  // after a keyword: any quoted value, NAME=value, or a value with a digit or symbol; plain prose stays
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*(["'`]))(?![^\n]{0,7}\1)[^"'`\n<>{}$]{8,}(?=\1)/gi,
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)=)[^\s"'`<>{}$*]{8,}/gi,
+  /(?<=(?:password|passwd|wachtwoord|secret|token|api[_-]?key)["'`]?\s*[:=]\s*["'`]?)(?=[^\s"'`]*[\d!@#%^&+])[^\s"'`<>{}$*]{8,}/gi,
+  /(?<=(?:pincode|\bpin)["'`]?\s*[:=]\s*["'`]?)\d{4,}/gi,
 ];
 const mask = text => SECRETS.reduce((t, re) => t.replace(re, '[masked]'), text);
 const sha = text => crypto.createHash('sha1').update(text).digest('hex');

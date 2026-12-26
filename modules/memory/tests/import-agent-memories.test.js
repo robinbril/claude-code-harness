@@ -45,6 +45,17 @@ describe('import-agent-memories', () => {
     assert.match(f.read('mem-hermes-default-memory'), /- first\n- second/);
   });
 
+  it('masks credentials of any shape and leaves prose alone', () => {
+    const f = fixture();
+    f.put('.claude/projects/a/memory/creds.md', ['db postgres://app:hunter@db.local/x', 'password: "correct horse battery"',
+      'API_KEY=abcdefghij', 'wachtwoord: Zomer!lang', 'pincode: 4821', 'token: verplicht bij elke aanroep', 'use $TOKEN or <token>'].join('\n'));
+    f.go();
+    const p = f.read('mem-claude-creds');
+    for (const leak of ['hunter', 'correct horse', 'abcdefghij', 'Zomer!', '4821']) assert.ok(!p.includes(leak), leak);
+    assert.match(p, /token: verplicht bij elke aanroep/);
+    assert.match(p, /use \$TOKEN or <token>/);
+  });
+
   it('is idempotent, follows a changed memory and keeps a page edited in the wiki', () => {
     const f = fixture();
     f.go();
