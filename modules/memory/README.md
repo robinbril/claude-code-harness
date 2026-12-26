@@ -55,6 +55,8 @@ It tokenizes the prompt, scores every page in the memory using field-weighted BM
 3. **Dedup gate**: this page was not already injected in the last 30 prompts of this session
 4. **Daily cap**: the same page injects at most 4 times per day ACROSS sessions (`AGENT_MEMORY_DAILY_CAP`, 0 disables). Session dedup cannot catch a scheduled job that starts a fresh session every run; in production one page hit 1110 injections in 14 days, zero used, before this cap existed.
 
+Tuning for a large wiki: `AGENT_MEMORY_MAX_PAGES` (default 2), `AGENT_MEMORY_MIN_SCORE` (default 0.30) and `AGENT_MEMORY_RECALL_BUDGET_MS` (default 2000). An index that does not fit in the time budget is finished by the next calls.
+
 Headless callers that run a fixed prompt (cron check-ins, batch jobs) can disable recall entirely with `AGENT_MEMORY_RECALL=0`.
 
 To tune recall on evidence instead of vibes, `scripts/recall-audit.js --days 30` reports used-vs-injected per page from your transcripts. The "used" number is a lower bound (silent use is invisible), but pages with many injections and zero use are noise: sharpen their description or raise the gates.
@@ -206,6 +208,12 @@ pwsh uninstall.ps1         # Windows
 ### Manual install
 
 If you prefer to wire things by hand: see [integrations/claude-code.md](integrations/claude-code.md), [integrations/codex.md](integrations/codex.md), and [integrations/obsidian.md](integrations/obsidian.md).
+
+Antigravity: call [integrations/antigravity-adapter.js](integrations/antigravity-adapter.js) with `recall` on `PreInvocation` and with `capture` on `Stop` in `~/.gemini/config/hooks.json`.
+
+### Load the memories your agents already have
+
+`node scripts/import-agent-memories.js` copies the built-in memories of Claude Code, Codex and Hermes into `concepts/mem-*.md`, without an LLM call. Run it again at any time: it skips duplicates and pages you edited, masks secrets, and never deletes. Add `--home label=dir` for a copy of another machine's home folder.
 
 Domain recipe: [integrations/trading-agent.md](integrations/trading-agent.md) turns the memory into a trade journal with a distill-review loop (counted observations from your own trades, never predictions), using the `DISTILL_PROMPT` override with [scripts/distill-prompt-trading.md](scripts/distill-prompt-trading.md).
 

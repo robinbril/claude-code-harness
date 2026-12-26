@@ -46,7 +46,7 @@ process.stdin.on('end', () => {
   let ctx = '';
   try {
     ctx = execSync(`node "${path.join(repoDir, 'hooks', 'prompt-recall.js')}"`, {
-      input: synth, encoding: 'utf8', timeout: 3000
+      input: synth, encoding: 'utf8', timeout: 6000
     });
   } catch (_) {}
 

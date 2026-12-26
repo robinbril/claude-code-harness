@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Antigravity hooks -> the wiki memory.
+// Antigravity hooks -> the memory wiki.
 //   recall   PreInvocation: runs prompt-recall.js once per new user message and
 //            injects the matched wiki page as a system message.
 //   capture  Stop: queues a substantial conversation for the wiki distill run.
@@ -15,10 +15,10 @@ const { execFileSync } = require('child_process');
 
 const mode = process.argv[2];
 const home = os.homedir();
-const wikiDir = path.join(home, 'wiki');
-const stateDir = path.join(wikiDir, '_recall-state');
-const queuePath = path.join(wikiDir, '_capture-queue.jsonl');
-const recallHook = path.join(home, '.claude', 'hooks', 'prompt-recall.js');
+const memDir = process.env.AGENT_MEMORY_DIR || path.join(home, 'agent-memory');
+const stateDir = path.join(memDir, '_recall-state');
+const queuePath = path.join(memDir, '_capture-queue.jsonl');
+const recallHook = path.join(__dirname, '..', 'hooks', 'prompt-recall.js');
 
 const SUBSTANTIAL_BYTES = 40 * 1024;
 const TOPIC_MAX = 200;
@@ -57,7 +57,7 @@ function recall(input) {
   const topic = state.topic || prompt.replace(/\s+/g, ' ').slice(0, TOPIC_MAX);
   writeAtomic(file, JSON.stringify({ lastInput: hash, topic }));
 
-  const context = execFileSync('node', [recallHook], {
+  const context = execFileSync(process.execPath, [recallHook], {
     input: JSON.stringify({
       prompt,
       session_id: `agy-${input.conversationId || 'unknown'}`,
@@ -103,7 +103,7 @@ process.stdin.on('end', () => {
   let result = {};
   try {
     const input = JSON.parse(raw || '{}');
-    if (fs.existsSync(wikiDir)) {
+    if (fs.existsSync(memDir)) {
       if (mode === 'recall') result = recall(input);
       if (mode === 'capture') result = capture(input);
     }
