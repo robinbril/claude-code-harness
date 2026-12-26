@@ -275,4 +275,22 @@ describe('prompt-recall kill switch + daily cap', () => {
     assert.ok(last.stdout.includes('memory-recall'), 'sixth fresh session still injects with cap off');
   });
 
+
+  it('never keeps a half-built index as if it were complete', () => {
+    const root = require('./helpers.js').makeTmpDir('partial');
+    roots.push(root);
+    const mem = path.join(root, 'mem');
+    for (const d of ['entities', 'concepts', 'summaries']) fs.mkdirSync(path.join(mem, d), { recursive: true });
+    for (let i = 0; i < 40; i++) fs.writeFileSync(path.join(mem, 'concepts', `other-${i}.md`), `# Other ${i}\n\n## Key facts\n- Unrelated text about cooking ${i}.\n`);
+    fs.writeFileSync(path.join(mem, 'summaries', 'zebra-tunnel.md'), '# Zebra tunnel\n\n## Key facts\n- The zebra tunnel listens on port 4711.\n');
+    // every look at the clock costs 100 ms, so the time budget runs out halfway
+    const slowClock = path.join(root, 'slow-clock.js');
+    fs.writeFileSync(slowClock, 'const real = Date.now; let n = 0; Date.now = () => real() + 100 * n++;');
+    const ask = (session, args) => run('node', [...args, SCRIPT], {
+      env: { AGENT_MEMORY_DIR: mem, AGENT_MEMORY_RECALL_BUDGET_MS: args.length ? '2000' : '30000' },
+      stdin: JSON.stringify({ prompt: 'on which port does the zebra tunnel listen', session_id: session, cwd: root })
+    }).stdout;
+    ask('s1', ['-r', slowClock]);
+    assert.match(ask('s2', []), /port 4711/);
+  });
 });
